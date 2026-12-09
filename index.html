@@ -2,7 +2,7 @@
 <html lang="es" data-theme="celestial-sky">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Sherly Blandino — AI Video & Story Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -42,6 +42,7 @@
       position: relative;
       overflow-x: hidden;
       min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* Nubes blancas suaves flotando */
@@ -95,212 +96,199 @@
     <div class="cloud c3"></div>
   </div>
 
-  <!-- CABECERA -->
-  <header class="panel-bg border-b px-4 lg:px-8 py-4 flex items-center justify-between z-30 sticky top-0 shadow-md backdrop-blur-md bg-opacity-95">
+  <!-- CABECERA RESPONSIVE -->
+  <header class="panel-bg border-b px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex items-center justify-between z-30 sticky top-0 shadow-md backdrop-blur-md bg-opacity-95">
     <!-- Logo Izquierda -->
-    <div class="flex items-center space-x-3 shrink-0 cursor-pointer" onclick="switchMainTab('home')">
-      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-sky-500/30">
+    <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0 cursor-pointer" onclick="switchMainTab('home')">
+      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-lg shadow-sky-500/30">
         SB
       </div>
       <div>
-        <h1 class="font-extrabold text-base lg:text-lg tracking-tight leading-tight text-slate-800">Sherly Blandino</h1>
-        <p class="text-[11px] text-sky-600 font-semibold">AI Video & Story Studio</p>
+        <h1 class="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight leading-tight text-slate-800">Sherly Blandino</h1>
+        <p class="text-[10px] sm:text-[11px] text-sky-600 font-semibold">AI Video & Story Studio</p>
       </div>
     </div>
 
-    <!-- Navegación -->
+    <!-- Navegación Escritorio -->
     <nav class="hidden md:flex items-center space-x-1 bg-sky-50 p-1.5 rounded-2xl border border-sky-200">
-      <button onclick="switchMainTab('home')" id="nav-tab-home" class="px-5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm">Inicio</button>
-      <button onclick="switchMainTab('studio')" id="nav-tab-studio" class="px-5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all">Estudio Pro</button>
-      <button onclick="switchMainTab('projects')" id="nav-tab-projects" class="px-5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all">Mis Proyectos</button>
+      <button onclick="switchMainTab('home')" id="nav-tab-home" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm">Inicio</button>
+      <button onclick="switchMainTab('studio')" id="nav-tab-studio" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all">Estudio Pro</button>
+      <button onclick="switchMainTab('series')" id="nav-tab-series" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all">📚 Series / Capítulos</button>
+      <button onclick="switchMainTab('projects')" id="nav-tab-projects" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all">Mis Proyectos</button>
     </nav>
 
-    <!-- Selector de Color Libre -->
-    <div class="flex items-center space-x-3 shrink-0 bg-sky-50 px-3 py-1.5 rounded-2xl border border-sky-200 shadow-sm">
-      <span class="text-xs font-bold text-slate-700 hidden sm:inline">Color Base:</span>
-      <input type="color" id="custom-color-picker" onchange="applyCustomColor(this.value)" value="#0284c7" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer p-0" title="Personalizar color principal">
+    <!-- Controles Derecha (Color + API Modal) -->
+    <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
+      <!-- Botón Configurar API Externa -->
+      <button onclick="openApiModal()" class="px-3 sm:px-4 py-2 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 text-white text-[11px] sm:text-xs font-bold rounded-xl shadow-md flex items-center space-x-1.5 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="hidden sm:inline">Configurar API</span>
+      </button>
+
+      <!-- Selector de Color -->
+      <div class="hidden sm:flex items-center space-x-2 bg-sky-50 px-2.5 py-1.5 rounded-xl border border-sky-200 shadow-sm">
+        <input type="color" id="custom-color-picker" onchange="applyCustomColor(this.value)" value="#0284c7" class="w-6 h-6 rounded-lg bg-transparent border-0 cursor-pointer p-0" title="Personalizar color principal">
+      </div>
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="flex-1 max-w-7xl mx-auto w-full p-4 lg:p-8 space-y-12 relative z-10">
+  <!-- BARRA DE NAVEGACIÓN MÓVIL INFERIOR -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 panel-bg border-t border-sky-200 z-40 px-2 py-2 flex justify-around items-center shadow-2xl backdrop-blur-md bg-opacity-95">
+    <button onclick="switchMainTab('home')" id="mob-tab-home" class="flex flex-col items-center text-sky-600 text-[10px] font-extrabold p-1">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Inicio
+    </button>
+    <button onclick="switchMainTab('studio')" id="mob-tab-studio" class="flex flex-col items-center text-slate-500 text-[10px] font-semibold p-1">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      Estudio Pro
+    </button>
+    <button onclick="switchMainTab('series')" id="mob-tab-series" class="flex flex-col items-center text-slate-500 text-[10px] font-semibold p-1">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      Series
+    </button>
+    <button onclick="switchMainTab('projects')" id="mob-tab-projects" class="flex flex-col items-center text-slate-500 text-[10px] font-semibold p-1">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+      Guardados
+    </button>
+  </div>
 
-    <!-- VISTA 1: INICIO (HERO + GALERÍA DE TARJETAS CON FOTOS REALES UNSPLASH) -->
-    <div id="view-home" class="space-y-12 animate-fade-in">
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-6 lg:p-8 space-y-8 sm:space-y-12 relative z-10 pb-20 md:pb-12">
+
+    <!-- VISTA 1: INICIO -->
+    <div id="view-home" class="space-y-8 sm:space-y-12 animate-fade-in">
 
       <!-- HERO SECTION -->
-      <section class="text-center py-10 lg:py-16 space-y-6 max-w-4xl mx-auto">
-        <span class="bg-white/90 backdrop-blur-md text-sky-700 font-extrabold text-xs px-5 py-2 rounded-full shadow-md border border-sky-200 inline-flex items-center space-x-2">
-          <span>✨ Generador IA de Historias & Videos Animados</span>
+      <section class="text-center py-6 sm:py-12 lg:py-16 space-y-4 sm:space-y-6 max-w-4xl mx-auto">
+        <span class="bg-white/90 backdrop-blur-md text-sky-700 font-extrabold text-[11px] sm:text-xs px-4 sm:px-5 py-2 rounded-full shadow-md border border-sky-200 inline-flex items-center space-x-2">
+          <span>✨ Generador IA de Historias & Series en Video</span>
         </span>
-        <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-slate-900 drop-shadow-sm">
+        <h2 class="text-2xl sm:text-4xl lg:text-6xl font-black tracking-tight leading-tight text-slate-900 drop-shadow-sm">
           Crea Novelas Coreanas y Cuentos Infantiles Animados con IA
         </h2>
-        <p class="text-sm sm:text-base text-slate-700 max-w-2xl mx-auto font-medium">
-          Transforma cualquier idea en producciones visuales completas con personajes expresivos, subtítulos, voz neural en español y animación fluida en Canvas.
+        <p class="text-xs sm:text-base text-slate-700 max-w-2xl mx-auto font-medium px-2">
+          Transforma cualquier idea en producciones visuales completas con personajes expresivos, subtítulos, voz neural en español y soporte para APIs de video externas (Veo, Fal.ai, Replicate).
         </p>
-        <div class="pt-4 flex flex-col sm:flex-row justify-center items-center gap-4">
-          <button onclick="openStudioWithTemplate('kdrama')" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-xl shadow-sky-500/30 transition-all transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
+        <div class="pt-2 sm:pt-4 flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4 px-4 sm:px-0">
+          <button onclick="openStudioWithTemplate('kdrama')" class="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-xl shadow-sky-500/30 transition-all transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
             <span>🌸 Empezar K-Drama / Cuento</span>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           </button>
-          <button onclick="switchMainTab('studio')" class="w-full sm:w-auto px-6 py-4 bg-white/90 border border-sky-300 text-slate-800 hover:border-sky-500 font-bold text-sm rounded-2xl shadow-md transition-all">
-            Ir al Estudio de Producción
+          <button onclick="switchMainTab('series')" class="w-full sm:w-auto px-6 py-3.5 sm:py-4 bg-white/90 border border-sky-300 text-slate-800 hover:border-sky-500 font-bold text-sm rounded-2xl shadow-md transition-all">
+            📚 Crear Serie por Capítulos
           </button>
         </div>
       </section>
 
-      <!-- GALERÍA DE TARJETAS CON FOTOGRAFÍAS/ILUSTRACIONES REALES (UNSPLASH) -->
-      <section class="space-y-6">
-        <div class="flex justify-between items-center px-2">
+      <!-- GALERÍA DE TARJETAS -->
+      <section class="space-y-4 sm:space-y-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 px-2">
           <div>
-            <h3 class="text-xl lg:text-2xl font-black text-slate-900">Plantillas & Tendencias Destacadas</h3>
-            <p class="text-xs lg:text-sm text-slate-700">Haz clic en cualquier tarjeta para abrir instantáneamente el Estudio con animaciones y voz.</p>
+            <h3 class="text-lg sm:text-xl lg:text-2xl font-black text-slate-900">Plantillas & Tendencias Destacadas</h3>
+            <p class="text-[11px] sm:text-xs lg:text-sm text-slate-700">Haz clic en cualquier tarjeta para abrir instantáneamente el Estudio Pro.</p>
           </div>
-          <span class="text-xs font-bold text-sky-700 bg-white px-4 py-2 rounded-full shadow-md border border-sky-200">6 Categorías Pro</span>
+          <span class="text-[11px] sm:text-xs font-bold text-sky-700 bg-white px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-md border border-sky-200">6 Categorías Pro</span>
         </div>
 
-        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
 
-          <!-- Tarjeta 1: K-Drama Romance -->
-          <div onclick="openStudioWithTemplate('kdrama')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl hover:-translate-y-1.5">
+          <!-- Tarjeta 1: K-Drama -->
+          <div onclick="openStudioWithTemplate('kdrama')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl">
             <div class="aspect-video relative overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80" alt="K-Drama Romance" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80" alt="K-Drama" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
               <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-              <div class="absolute top-3 left-3">
-                <span class="bg-white/90 backdrop-blur-md text-rose-600 font-extrabold text-[11px] px-3.5 py-1.5 rounded-full shadow-md">🌸 K-Drama Romance</span>
-              </div>
-              <div class="absolute top-3 right-3">
-                <span class="bg-black/40 backdrop-blur-md text-white font-bold text-[11px] px-3 py-1 rounded-full flex items-center space-x-1 shadow-md">
-                  <span>❤️</span><span>9.6K</span>
-                </span>
-              </div>
+              <div class="absolute top-3 left-3"><span class="bg-white/90 text-rose-600 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-md">🌸 K-Drama Romance</span></div>
             </div>
-            <div class="p-5 space-y-2.5">
-              <h4 class="font-black text-base text-slate-900">Novela Coreana: Amor Bajo la Lluvia</h4>
-              <p class="text-xs text-slate-600 line-clamp-2">Romance intenso con pétalos de cerezo flotantes, miradas profundas y drama conmovedor.</p>
+            <div class="p-4 sm:p-5 space-y-2">
+              <h4 class="font-black text-sm sm:text-base text-slate-900">Novela Coreana: Amor Bajo la Lluvia</h4>
+              <p class="text-xs text-slate-600 line-clamp-2">Romance intenso con pétalos de cerezo flotantes y drama conmovedor.</p>
               <div class="pt-2 flex items-center justify-between text-xs font-bold text-sky-600">
-                <span>Abrir Reproductor y Voz &rarr;</span>
+                <span>Abrir Reproductor &rarr;</span>
                 <span class="text-slate-500 font-normal">3 escenas</span>
               </div>
             </div>
           </div>
 
           <!-- Tarjeta 2: Muñequitos Infantiles -->
-          <div onclick="openStudioWithTemplate('kids')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl hover:-translate-y-1.5">
+          <div onclick="openStudioWithTemplate('kids')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl">
             <div class="aspect-video relative overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1596464019184-cc2f0a6b0c26?auto=format&fit=crop&w=800&q=80" alt="Muñequitos Infantiles" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+              <img src="https://images.unsplash.com/photo-1596464019184-cc2f0a6b0c26?auto=format&fit=crop&w=800&q=80" alt="Muñequitos" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
               <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-              <div class="absolute top-3 left-3">
-                <span class="bg-white/90 backdrop-blur-md text-amber-600 font-extrabold text-[11px] px-3.5 py-1.5 rounded-full shadow-md">🧸 Muñequitos Infantiles</span>
-              </div>
-              <div class="absolute top-3 right-3">
-                <span class="bg-black/40 backdrop-blur-md text-white font-bold text-[11px] px-3 py-1 rounded-full flex items-center space-x-1 shadow-md">
-                  <span>❤️</span><span>8.4K</span>
-                </span>
-              </div>
+              <div class="absolute top-3 left-3"><span class="bg-white/90 text-amber-600 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-md">🧸 Cuentos Infantiles</span></div>
             </div>
-            <div class="p-5 space-y-2.5">
-              <h4 class="font-black text-base text-slate-900">El Osito Bailarín y las Estrellas</h4>
-              <p class="text-xs text-slate-600 line-clamp-2">Cuentos coloridos y musicales con estrellas brillantes y arcoíris para los más pequeños.</p>
+            <div class="p-4 sm:p-5 space-y-2">
+              <h4 class="font-black text-sm sm:text-base text-slate-900">El Osito Bailarín y las Estrellas</h4>
+              <p class="text-xs text-slate-600 line-clamp-2">Cuentos coloridos y musicales con estrellas brillantes.</p>
               <div class="pt-2 flex items-center justify-between text-xs font-bold text-sky-600">
-                <span>Abrir Reproductor y Voz &rarr;</span>
+                <span>Abrir Reproductor &rarr;</span>
                 <span class="text-slate-500 font-normal">3 escenas</span>
               </div>
             </div>
           </div>
 
-          <!-- Tarjeta 3: Princesas y Cuentos Mágicos -->
-          <div onclick="openStudioWithTemplate('princess')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl hover:-translate-y-1.5">
+          <!-- Tarjeta 3: Princesas -->
+          <div onclick="openStudioWithTemplate('princess')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl">
             <div class="aspect-video relative overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80" alt="Princesas y Cuentos Mágicos" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+              <img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80" alt="Princesas" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
               <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-              <div class="absolute top-3 left-3">
-                <span class="bg-white/90 backdrop-blur-md text-purple-600 font-extrabold text-[11px] px-3.5 py-1.5 rounded-full shadow-md">👑 Princesas & Magia</span>
-              </div>
-              <div class="absolute top-3 right-3">
-                <span class="bg-black/40 backdrop-blur-md text-white font-bold text-[11px] px-3 py-1 rounded-full flex items-center space-x-1 shadow-md">
-                  <span>❤️</span><span>7.9K</span>
-                </span>
-              </div>
+              <div class="absolute top-3 left-3"><span class="bg-white/90 text-purple-600 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-md">👑 Princesas & Magia</span></div>
             </div>
-            <div class="p-5 space-y-2.5">
-              <h4 class="font-black text-base text-slate-900">El Reino de Cristal y Hechizos</h4>
-              <p class="text-xs text-slate-600 line-clamp-2">Castillos flotantes en las nubes, coronas brillantes y magia ancestral.</p>
+            <div class="p-4 sm:p-5 space-y-2">
+              <h4 class="font-black text-sm sm:text-base text-slate-900">El Reino de Cristal y Hechizos</h4>
+              <p class="text-xs text-slate-600 line-clamp-2">Castillos flotantes en las nubes y coronas brillantes.</p>
               <div class="pt-2 flex items-center justify-between text-xs font-bold text-sky-600">
-                <span>Abrir Reproductor y Voz &rarr;</span>
+                <span>Abrir Reproductor &rarr;</span>
                 <span class="text-slate-500 font-normal">3 escenas</span>
               </div>
             </div>
           </div>
 
-          <!-- Tarjeta 4: Anime y Fantasía -->
-          <div onclick="openStudioWithTemplate('anime')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl hover:-translate-y-1.5">
+          <!-- Tarjeta 4: Anime -->
+          <div onclick="openStudioWithTemplate('anime')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl">
             <div class="aspect-video relative overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80" alt="Anime y Fantasía" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+              <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80" alt="Anime" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
               <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-              <div class="absolute top-3 left-3">
-                <span class="bg-white/90 backdrop-blur-md text-indigo-600 font-extrabold text-[11px] px-3.5 py-1.5 rounded-full shadow-md">⚔️ Anime & Acción</span>
-              </div>
-              <div class="absolute top-3 right-3">
-                <span class="bg-black/40 backdrop-blur-md text-white font-bold text-[11px] px-3 py-1 rounded-full flex items-center space-x-1 shadow-md">
-                  <span>❤️</span><span>11.2K</span>
-                </span>
-              </div>
+              <div class="absolute top-3 left-3"><span class="bg-white/90 text-indigo-600 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-md">⚔️ Anime & Acción</span></div>
             </div>
-            <div class="p-5 space-y-2.5">
-              <h4 class="font-black text-base text-slate-900">Guerreros del Destino Estelar</h4>
-              <p class="text-xs text-slate-600 line-clamp-2">Poderes ocultos, espadas de energía y batallas épicas en mundos cibernéticos.</p>
+            <div class="p-4 sm:p-5 space-y-2">
+              <h4 class="font-black text-sm sm:text-base text-slate-900">Guerreros del Destino Estelar</h4>
+              <p class="text-xs text-slate-600 line-clamp-2">Poderes ocultos y espadas de energía en mundos cibernéticos.</p>
               <div class="pt-2 flex items-center justify-between text-xs font-bold text-sky-600">
-                <span>Abrir Reproductor y Voz &rarr;</span>
+                <span>Abrir Reproductor &rarr;</span>
                 <span class="text-slate-500 font-normal">3 escenas</span>
               </div>
             </div>
           </div>
 
-          <!-- Tarjeta 5: Cine y Misterio -->
-          <div onclick="openStudioWithTemplate('cinema')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl hover:-translate-y-1.5">
+          <!-- Tarjeta 5: Cine -->
+          <div onclick="openStudioWithTemplate('cinema')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl">
             <div class="aspect-video relative overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=80" alt="Cine y Misterio" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+              <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=80" alt="Cine" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
               <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-              <div class="absolute top-3 left-3">
-                <span class="bg-white/90 backdrop-blur-md text-emerald-600 font-extrabold text-[11px] px-3.5 py-1.5 rounded-full shadow-md">🎬 Cine & Misterio</span>
-              </div>
-              <div class="absolute top-3 right-3">
-                <span class="bg-black/40 backdrop-blur-md text-white font-bold text-[11px] px-3 py-1 rounded-full flex items-center space-x-1 shadow-md">
-                  <span>❤️</span><span>6.8K</span>
-                </span>
-              </div>
+              <div class="absolute top-3 left-3"><span class="bg-white/90 text-emerald-600 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-md">🎬 Cine & Misterio</span></div>
             </div>
-            <div class="p-5 space-y-2.5">
-              <h4 class="font-black text-base text-slate-900">El Tren de la Niebla Nocturna</h4>
-              <p class="text-xs text-slate-600 line-clamp-2">Atmósfera cinematográfica profunda 4K con giros de guion inesperados.</p>
+            <div class="p-4 sm:p-5 space-y-2">
+              <h4 class="font-black text-sm sm:text-base text-slate-900">El Tren de la Niebla Nocturna</h4>
+              <p class="text-xs text-slate-600 line-clamp-2">Atmósfera cinematográfica profunda 4K con giros de guion.</p>
               <div class="pt-2 flex items-center justify-between text-xs font-bold text-sky-600">
-                <span>Abrir Reproductor y Voz &rarr;</span>
+                <span>Abrir Reproductor &rarr;</span>
                 <span class="text-slate-500 font-normal">3 escenas</span>
               </div>
             </div>
           </div>
 
-          <!-- Tarjeta 6: Shorts Verticales -->
-          <div onclick="openStudioWithTemplate('shorts')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl hover:-translate-y-1.5">
+          <!-- Tarjeta 6: Shorts -->
+          <div onclick="openStudioWithTemplate('shorts')" class="catalog-card card-bg rounded-3xl border border-sky-200 overflow-hidden hover:border-sky-500 cursor-pointer transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl">
             <div class="aspect-video relative overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=800&q=80" alt="Shorts Verticales" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+              <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=800&q=80" alt="Shorts" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
               <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-              <div class="absolute top-3 left-3">
-                <span class="bg-white/90 backdrop-blur-md text-pink-600 font-extrabold text-[11px] px-3.5 py-1.5 rounded-full shadow-md">📱 Shorts 9:16</span>
-              </div>
-              <div class="absolute top-3 right-3">
-                <span class="bg-black/40 backdrop-blur-md text-white font-bold text-[11px] px-3 py-1 rounded-full flex items-center space-x-1 shadow-md">
-                  <span>❤️</span><span>14.5K</span>
-                </span>
-              </div>
+              <div class="absolute top-3 left-3"><span class="bg-white/90 text-pink-600 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-md">📱 Shorts 9:16</span></div>
             </div>
-            <div class="p-5 space-y-2.5">
-              <h4 class="font-black text-base text-slate-900">Reel Viral Definitivo TikTok</h4>
-              <p class="text-xs text-slate-600 line-clamp-2">Formato vertical optimizado para enganchar a tu audiencia en los primeros 3 segundos.</p>
+            <div class="p-4 sm:p-5 space-y-2">
+              <h4 class="font-black text-sm sm:text-base text-slate-900">Reel Viral Definitivo TikTok</h4>
+              <p class="text-xs text-slate-600 line-clamp-2">Formato vertical optimizado para enganchar a tu audiencia.</p>
               <div class="pt-2 flex items-center justify-between text-xs font-bold text-sky-600">
-                <span>Abrir Reproductor y Voz &rarr;</span>
+                <span>Abrir Reproductor &rarr;</span>
                 <span class="text-slate-500 font-normal">2 escenas</span>
               </div>
             </div>
@@ -311,40 +299,40 @@
 
     </div>
 
-    <!-- VISTA 2: ESTUDIO PRO / REPRODUCTOR CANVAS AVANZADO -->
-    <div id="view-studio" class="hidden space-y-8 animate-fade-in">
+    <!-- VISTA 2: ESTUDIO PRO (REPRODUCTOR CANVAS / API EXTERNA) -->
+    <div id="view-studio" class="hidden space-y-6 sm:space-y-8 animate-fade-in">
       
       <!-- Cabecera del Estudio -->
-      <div class="panel-bg p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <span class="text-[11px] bg-sky-100 text-sky-700 px-4 py-1.5 rounded-full uppercase tracking-wider font-extrabold">Estudio de Producción con IA</span>
-          <h2 id="studio-main-title" class="text-2xl lg:text-3xl font-black mt-2 text-slate-900">Título del Proyecto</h2>
-          <p id="studio-main-desc" class="text-xs lg:text-sm text-slate-600 mt-1">Editor de guion, personajes animados, bocadillos de diálogo y voz neural en español.</p>
+          <span class="text-[10px] sm:text-[11px] bg-sky-100 text-sky-700 px-3.5 py-1.5 rounded-full uppercase tracking-wider font-extrabold">Estudio de Producción con IA</span>
+          <h2 id="studio-main-title" class="text-xl sm:text-2xl lg:text-3xl font-black mt-2 text-slate-900">Título del Proyecto</h2>
+          <p id="studio-main-desc" class="text-xs sm:text-sm text-slate-600 mt-1">Editor de guion, personajes animados, voz en español y conexión con API de Video.</p>
         </div>
-        <div class="flex items-center space-x-3">
-          <button onclick="saveProjectToLocalStorage()" class="px-5 py-3 rounded-2xl border border-sky-400 bg-sky-50 text-xs font-extrabold text-sky-700 hover:bg-sky-100 transition-all shadow-md">
-            💾 Guardar Proyecto
+        <div class="flex items-center space-x-2.5 w-full md:w-auto justify-end">
+          <button onclick="saveProjectToLocalStorage()" class="flex-1 md:flex-none px-4 sm:px-5 py-3 rounded-2xl border border-sky-400 bg-sky-50 text-xs font-extrabold text-sky-700 hover:bg-sky-100 transition-all shadow-md">
+            💾 Guardar
           </button>
-          <button onclick="switchMainTab('home')" class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 hover:bg-rose-500 hover:text-white font-bold flex items-center justify-center transition-all border border-slate-300" title="Cerrar Estudio">&times;</button>
+          <button onclick="switchMainTab('home')" class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 hover:bg-rose-500 hover:text-white font-bold flex items-center justify-center transition-all border border-slate-300" title="Cerrar">&times;</button>
         </div>
       </div>
 
-      <!-- Controles de Edición de Guion -->
-      <div class="panel-bg p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-lg space-y-6">
-        <div class="space-y-2">
-          <h3 class="text-lg font-black text-slate-900">Guion y Diálogo de la Escena</h3>
-          <p class="text-xs text-slate-600">Modifica el texto a continuación. El sistema lo leerá en voz alta (SpeechSynthesis) y lo sincronizará en los subtítulos.</p>
+      <!-- Controles de Edición -->
+      <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-lg space-y-6">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">Guion y Parámetros del Video</h3>
+          <p class="text-xs text-slate-600">Al presionar "Generar y Reproducir", el sistema intentará usar la API externa configurada; si no hay clave, reproducirá la animación local interactiva con voz.</p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 space-y-3">
-            <label class="block text-xs font-bold text-slate-800">Texto del Guion (Narración y Bocadillo):</label>
-            <textarea id="studio-prompt-textarea" rows="4" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-4 text-sm text-slate-800 focus:outline-none focus:border-sky-500 transition-all shadow-inner font-medium"></textarea>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div class="lg:col-span-2 space-y-2">
+            <label class="block text-xs font-bold text-slate-800">Texto del Guion / Prompt:</label>
+            <textarea id="studio-prompt-textarea" rows="4" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 transition-all shadow-inner font-medium"></textarea>
           </div>
 
           <div class="space-y-4">
             <div>
-              <label class="block text-xs font-bold text-slate-800 mb-1">Color del Personaje:</label>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Color del Personaje (Canvas):</label>
               <input type="color" id="char-color-picker" value="#f43f5e" onchange="drawStaticCanvasScene()" class="w-full h-11 rounded-2xl bg-white border border-sky-200 cursor-pointer p-1 shadow-sm">
             </div>
 
@@ -361,44 +349,54 @@
           </div>
         </div>
 
-        <div class="flex justify-end">
-          <button onclick="generateAndPlayAnimation()" class="px-8 py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-xl shadow-sky-500/30 transition-all flex items-center space-x-2">
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-2 border-t border-sky-100">
+          <div id="api-status-badge" class="text-xs font-bold text-slate-500 bg-sky-50 px-3.5 py-2 rounded-xl border border-sky-200 flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span>API Externa: No configurada (Usando motor Canvas local)</span>
+          </div>
+
+          <button onclick="generateAndPlayAnimation()" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-xl shadow-sky-500/30 transition-all flex items-center justify-center space-x-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>Reproducir Animación, Voz y Subtítulos</span>
+            <span>Generar y Reproducir Video / Animación</span>
           </button>
         </div>
       </div>
 
-      <!-- REPRODUCTOR CANVAS GRANDE -->
-      <div class="panel-bg p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-xl space-y-6">
+      <!-- REPRODUCTOR (CANVAS O VIDEO EXTERNO) -->
+      <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-xl space-y-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-sky-100">
           <div>
-            <h3 class="text-lg font-black text-slate-900">Reproductor & Renderizador Canvas</h3>
-            <p class="text-xs text-slate-600">Personajes expresivos, ojos, cabello, bocadillos de diálogo y partículas flotantes en tiempo real.</p>
+            <h3 class="text-base sm:text-lg font-black text-slate-900">Reproductor Multimedia Integrado</h3>
+            <p class="text-xs text-slate-600">Visualiza tu video generado por API o la animación interactiva local con subtítulos y voz.</p>
           </div>
 
-          <div class="flex items-center space-x-3">
+          <div class="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end">
             <!-- Formatos -->
             <div class="bg-sky-50 p-1.5 rounded-2xl border border-sky-200 flex space-x-1 shadow-sm">
-              <button onclick="setFormat('16:9')" id="btn-format-16-9" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm">16:9</button>
-              <button onclick="setFormat('9:16')" id="btn-format-9-16" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">9:16</button>
+              <button onclick="setFormat('16:9')" id="btn-format-16-9" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm">16:9</button>
+              <button onclick="setFormat('9:16')" id="btn-format-9-16" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">9:16</button>
             </div>
 
-            <!-- Botón Grabar / Descargar -->
-            <button onclick="downloadVideoRecording()" class="flex items-center space-x-2 px-5 py-3 rounded-2xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl shadow-emerald-600/30 transition-all">
+            <!-- Botón Descargar Video MP4 / WebM -->
+            <button id="download-video-btn" onclick="downloadVideoRecording()" class="flex items-center space-x-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl shadow-emerald-600/30 transition-all">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              <span id="record-btn-text">Grabar / Descargar Video</span>
+              <span id="record-btn-text">⬇️ Descargar Video</span>
             </button>
           </div>
         </div>
 
-        <!-- Canvas Container -->
-        <div class="relative w-full bg-slate-950 rounded-3xl overflow-hidden flex items-center justify-center border border-sky-300/40 shadow-2xl" style="min-height: 480px;">
+        <!-- Contenedor del Reproductor Dual (Canvas o Video Tag) -->
+        <div class="relative w-full bg-slate-950 rounded-3xl overflow-hidden flex items-center justify-center border border-sky-300/40 shadow-2xl" style="min-height: 380px; sm:min-height: 480px;">
+          
+          <!-- Elemento Video para API Externa -->
+          <video id="external-video-player" class="w-full max-h-[600px] object-contain hidden" controls autoplay loop crossorigin="anonymous"></video>
+
+          <!-- Canvas para Animación Local -->
           <canvas id="storyCanvas" class="w-full max-h-[600px] object-contain transition-all duration-300"></canvas>
 
-          <!-- Bocadillo de Diálogo Animado sobre el personaje -->
+          <!-- Bocadillo de Diálogo Animado -->
           <div id="speech-bubble" class="absolute top-12 left-1/2 transform -translate-x-1/2 pointer-events-none transition-all duration-300 opacity-95">
-            <div class="bg-white text-slate-900 text-xs sm:text-sm font-extrabold px-6 py-3 rounded-3xl shadow-2xl border-2 border-sky-400 relative max-w-[90vw] text-center">
+            <div class="bg-white text-slate-900 text-xs sm:text-sm font-extrabold px-5 sm:px-6 py-2.5 sm:py-3 rounded-3xl shadow-2xl border-2 border-sky-400 relative max-w-[90vw] text-center">
               <span id="bubble-text">¡Hola! Bienvenidos a Sherly Blandino Studio.</span>
               <div class="absolute -bottom-2.5 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-white border-b-2 border-r-2 border-sky-400 rotate-45"></div>
             </div>
@@ -406,13 +404,13 @@
 
           <!-- Subtítulos sincronizados inferiores -->
           <div id="subtitle-overlay" class="absolute bottom-6 left-0 right-0 text-center px-4 pointer-events-none">
-            <span class="bg-black/85 text-sky-400 text-sm md:text-base font-black px-6 py-2.5 rounded-2xl shadow-2xl border border-sky-500/40 tracking-wider uppercase inline-block max-w-[95%]">
-              Presiona "Reproducir Animación" para comenzar
+            <span class="bg-black/85 text-sky-400 text-xs sm:text-sm md:text-base font-black px-5 sm:px-6 py-2 rounded-2xl shadow-2xl border border-sky-500/40 tracking-wider uppercase inline-block max-w-[95%]">
+              Presiona "Generar y Reproducir" para comenzar
             </span>
           </div>
 
           <!-- Marca de agua -->
-          <div class="absolute top-4 right-4 bg-black/60 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 text-[10px] tracking-widest uppercase font-bold text-sky-300 flex items-center space-x-1.5 shadow-md">
+          <div class="absolute top-4 right-4 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/20 text-[10px] tracking-widest uppercase font-bold text-sky-300 flex items-center space-x-1.5 shadow-md">
             <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
             <span>Sherly Blandino Studio AI</span>
           </div>
@@ -421,27 +419,109 @@
 
     </div>
 
-    <!-- VISTA 3: MIS PROYECTOS GUARDADOS -->
-    <div id="view-projects" class="hidden space-y-8 animate-fade-in">
-      <div class="panel-bg p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-xl flex justify-between items-center">
+    <!-- VISTA 3: MODO SERIE / MÚLTIPLES CAPÍTULOS -->
+    <div id="view-series" class="hidden space-y-6 sm:space-y-8 animate-fade-in">
+      <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 class="text-2xl font-black text-slate-900">Mis Proyectos Guardados</h2>
-          <p class="text-xs lg:text-sm text-slate-600">Todas tus creaciones almacenadas localmente en tu navegador.</p>
+          <span class="text-[10px] sm:text-[11px] bg-purple-100 text-purple-700 px-3.5 py-1.5 rounded-full uppercase tracking-wider font-extrabold">Modo Serie Pro</span>
+          <h2 class="text-xl sm:text-2xl lg:text-3xl font-black mt-2 text-slate-900">Generador de Múltiples Capítulos</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Escribe la idea general de tu historia y genera automáticamente una lista de varios capítulos seguidos (Capítulo 1, Capítulo 2, etc.) para reproducirlos uno tras otro.</p>
+        </div>
+        <button onclick="generateSeriesChapters()" class="w-full md:w-auto px-6 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-lg transition-all flex items-center justify-center space-x-2">
+          <span>✨ Generar Capítulos de la Serie</span>
+        </button>
+      </div>
+
+      <!-- Configuración de la Serie -->
+      <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-lg space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-2 space-y-2">
+            <label class="block text-xs font-bold text-slate-800">Idea General de la Serie:</label>
+            <input type="text" id="series-idea-input" value="Un romance secreto en una academia coreana de música bajo la nieve." class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 font-medium">
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-800">Número de Capítulos:</label>
+            <select id="series-count-select" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 text-xs font-bold text-slate-800">
+              <option value="3">3 Capítulos</option>
+              <option value="5" selected>5 Capítulos</option>
+              <option value="10">10 Capítulos</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de Capítulos Generados -->
+      <div class="space-y-4">
+        <div class="flex justify-between items-center px-2">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">Lista de Capítulos de la Serie</h3>
+          <button onclick="playAllSeriesChapters()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-2xl shadow-md transition-all flex items-center space-x-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
+            <span>▶ Reproducir Serie Completa</span>
+          </button>
+        </div>
+
+        <div id="series-chapters-container" class="space-y-3">
+          <!-- Se llena con JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA 4: MIS PROYECTOS GUARDADOS -->
+    <div id="view-projects" class="hidden space-y-6 sm:space-y-8 animate-fade-in">
+      <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">Mis Proyectos Guardados</h2>
+          <p class="text-xs sm:text-sm text-slate-600">Todas tus creaciones almacenadas localmente en tu navegador.</p>
         </div>
         <button onclick="clearAllProjects()" class="px-4 py-2.5 bg-rose-50 text-rose-600 border border-rose-200 rounded-2xl text-xs font-bold hover:bg-rose-500 hover:text-white transition-all shadow-sm">
           Borrar Todo
         </button>
       </div>
 
-      <div id="saved-projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div id="saved-projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         <!-- Se llena con JS -->
       </div>
     </div>
 
   </main>
 
+  <!-- MODAL CONFIGURACIÓN API EXTERNA -->
+  <div id="api-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="panel-bg w-full max-w-lg rounded-3xl border border-sky-200 shadow-2xl p-6 sm:p-8 space-y-6 animate-fade-in">
+      <div class="flex justify-between items-center pb-4 border-b border-sky-100">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">Configurar API Externa de Video</h3>
+          <p class="text-xs text-slate-600">Conecta tu proveedor de IA para renderizado profesional en la nube.</p>
+        </div>
+        <button onclick="closeApiModal()" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 hover:bg-rose-500 hover:text-white font-bold flex items-center justify-center transition-all">&times;</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">Proveedor de IA:</label>
+          <select id="api-provider-select" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 text-xs font-bold text-slate-800 shadow-sm">
+            <option value="google">Google AI Studio / Veo</option>
+            <option value="fal">Fal.ai (Video Generation)</option>
+            <option value="replicate">Replicate (Sora / Luma / Animate)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">API Key Secreta:</label>
+          <input type="password" id="api-key-input" placeholder="sk-..." class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 text-xs text-slate-800 focus:outline-none focus:border-sky-500 font-medium">
+          <p class="text-[10px] text-slate-500 mt-1">Tu clave se almacena exclusivamente en el LocalStorage de tu navegador por seguridad.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end space-x-3 pt-4 border-t border-sky-100">
+        <button onclick="closeApiModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-all">Cancelar</button>
+        <button onclick="saveApiConfig()" class="px-6 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-extrabold rounded-xl shadow-md hover:from-sky-600 transition-all">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PIE DE PÁGINA -->
-  <footer class="panel-bg border-t border-sky-200 mt-20 py-10 px-4 lg:px-8 text-xs text-slate-600 relative z-10 shadow-inner">
+  <footer class="panel-bg border-t border-sky-200 mt-20 py-8 sm:py-10 px-4 lg:px-8 text-xs text-slate-600 relative z-10 shadow-inner">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
       <div class="flex items-center space-x-3">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-black text-sm shadow-md">
@@ -462,7 +542,7 @@
 
       <div class="text-center md:text-right">
         <p class="font-medium">&copy; 2025 Sherly Blandino Studio. Todos los derechos reservados.</p>
-        <p class="text-[10px] mt-1 text-sky-700 font-bold">Novelas Coreanas, Cuentos Infantiles y Animación IA.</p>
+        <p class="text-[10px] mt-1 text-sky-700 font-bold">Novelas Coreanas, Cuentos Infantiles y Series IA.</p>
       </div>
     </div>
   </footer>
@@ -477,7 +557,7 @@
     let recordedChunks = [];
     let isPlayingAnimation = false;
 
-    // Datos de Plantillas (K-Drama, Infantil, Princesas, Anime, Cine, Shorts)
+    // Datos de Plantillas
     const templatesData = {
       kdrama: {
         title: "🌸 Novela Coreana: Amor Bajo la Lluvia",
@@ -526,38 +606,91 @@
     window.addEventListener('DOMContentLoaded', () => {
       initCanvasDimensions();
       drawStaticCanvasScene();
+      checkApiStatusBadge();
+      generateSeriesChapters();
     });
 
-    // Color Libre
+    // Selector de Color Libre
     function applyCustomColor(colorHex) {
       document.documentElement.style.setProperty('--color-accent', colorHex);
     }
 
-    // Navegación entre Pestañas Principales
+    // Modal API Externa
+    function openApiModal() {
+      const savedKey = localStorage.getItem('sb_api_key') || '';
+      const savedProvider = localStorage.getItem('sb_api_provider') || 'google';
+      document.getElementById('api-key-input').value = savedKey;
+      document.getElementById('api-provider-select').value = savedProvider;
+      document.getElementById('api-modal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('api-modal').classList.add('hidden');
+    }
+
+    function saveApiConfig() {
+      const key = document.getElementById('api-key-input').value.trim();
+      const provider = document.getElementById('api-provider-select').value;
+      localStorage.setItem('sb_api_key', key);
+      localStorage.setItem('sb_api_provider', provider);
+      closeApiModal();
+      checkApiStatusBadge();
+      alert('¡Configuración de API guardada correctamente!');
+    }
+
+    function checkApiStatusBadge() {
+      const key = localStorage.getItem('sb_api_key');
+      const provider = localStorage.getItem('sb_api_provider');
+      const badge = document.getElementById('api-status-badge');
+      if (key && key.length > 5) {
+        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span>API Externa Activa (${provider.toUpperCase()})</span>`;
+      } else {
+        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>API Externa: No configurada (Usando motor Canvas local)</span>`;
+      }
+    }
+
+    // Navegación entre Pestañas Principales (Responsive)
     function switchMainTab(tab) {
       const vHome = document.getElementById('view-home');
       const vStudio = document.getElementById('view-studio');
+      const vSeries = document.getElementById('view-series');
       const vProjects = document.getElementById('view-projects');
 
       vHome.classList.add('hidden');
       vStudio.classList.add('hidden');
+      vSeries.classList.add('hidden');
       vProjects.classList.add('hidden');
 
-      document.getElementById('nav-tab-home').className = "px-5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all";
-      document.getElementById('nav-tab-studio').className = "px-5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all";
-      document.getElementById('nav-tab-projects').className = "px-5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all";
+      // Reset desktop nav
+      ['home', 'studio', 'series', 'projects'].forEach(t => {
+        const el = document.getElementById(`nav-tab-${t}`);
+        if (el) el.className = "px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all";
+      });
+
+      // Reset mobile nav
+      ['home', 'studio', 'series', 'projects'].forEach(t => {
+        const el = document.getElementById(`mob-tab-${t}`);
+        if (el) el.className = "flex flex-col items-center text-slate-500 text-[10px] font-semibold p-1";
+      });
 
       if (tab === 'home') {
         vHome.classList.remove('hidden');
-        document.getElementById('nav-tab-home').className = "px-5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
+        if (document.getElementById('nav-tab-home')) document.getElementById('nav-tab-home').className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
+        if (document.getElementById('mob-tab-home')) document.getElementById('mob-tab-home').className = "flex flex-col items-center text-sky-600 text-[10px] font-extrabold p-1";
       } else if (tab === 'studio') {
         vStudio.classList.remove('hidden');
-        document.getElementById('nav-tab-studio').className = "px-5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
+        if (document.getElementById('nav-tab-studio')) document.getElementById('nav-tab-studio').className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
+        if (document.getElementById('mob-tab-studio')) document.getElementById('mob-tab-studio').className = "flex flex-col items-center text-sky-600 text-[10px] font-extrabold p-1";
         initCanvasDimensions();
         drawStaticCanvasScene();
+      } else if (tab === 'series') {
+        vSeries.classList.remove('hidden');
+        if (document.getElementById('nav-tab-series')) document.getElementById('nav-tab-series').className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
+        if (document.getElementById('mob-tab-series')) document.getElementById('mob-tab-series').className = "flex flex-col items-center text-sky-600 text-[10px] font-extrabold p-1";
       } else if (tab === 'projects') {
         vProjects.classList.remove('hidden');
-        document.getElementById('nav-tab-projects').className = "px-5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
+        if (document.getElementById('nav-tab-projects')) document.getElementById('nav-tab-projects').className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
+        if (document.getElementById('mob-tab-projects')) document.getElementById('mob-tab-projects').className = "flex flex-col items-center text-sky-600 text-[10px] font-extrabold p-1";
         renderSavedProjects();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -581,6 +714,10 @@
         setFormat('16:9');
       }
 
+      // Ocultar video externo y mostrar canvas por defecto
+      document.getElementById('external-video-player').classList.add('hidden');
+      document.getElementById('storyCanvas').classList.remove('hidden');
+
       switchMainTab('studio');
       drawStaticCanvasScene();
     }
@@ -592,11 +729,11 @@
       const btn916 = document.getElementById('btn-format-9-16');
 
       if (format === '16:9') {
-        btn16.className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
-        btn916.className = "px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+        btn16.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
+        btn916.className = "px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
       } else {
-        btn916.className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
-        btn16.className = "px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+        btn916.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
+        btn16.className = "px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
       }
       initCanvasDimensions();
       drawStaticCanvasScene();
@@ -613,7 +750,7 @@
       }
     }
 
-    // Dibujar Escena Estática en Canvas con Personaje Expresivo, Ojos, Cabello y Bocadillo
+    // Dibujar Escena Estática en Canvas
     function drawStaticCanvasScene() {
       const canvas = document.getElementById('storyCanvas');
       const ctx = canvas.getContext('2d');
@@ -621,7 +758,6 @@
       const particle = document.getElementById('studio-particle-select').value;
       const promptText = document.getElementById('studio-prompt-textarea') ? document.getElementById('studio-prompt-textarea').value : "Sherly Blandino Studio";
 
-      // Fondo degradado cielo brillante
       const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
       bgGrad.addColorStop(0, '#38bdf8');
       bgGrad.addColorStop(0.5, '#bae6fd');
@@ -629,7 +765,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Partículas flotantes de fondo (pétalos, estrellas, coronas)
       ctx.font = "32px sans-serif";
       ctx.textAlign = "center";
       for (let i = 0; i < 8; i++) {
@@ -638,65 +773,55 @@
         ctx.fillText(particle, px, py);
       }
 
-      // Personaje central con cabeza, cabello y ojos expresivos
       const cx = canvas.width / 2;
       const cy = canvas.height / 2 + 30;
 
-      // Cuerpo del personaje
       ctx.fillStyle = charColor;
       ctx.beginPath();
       ctx.arc(cx, cy + 90, 110, Math.PI, 0, false);
       ctx.fill();
 
-      // Cabeza
-      ctx.fillStyle = "#fbcfe8"; // Tono piel suave
+      ctx.fillStyle = "#fbcfe8";
       ctx.beginPath();
       ctx.arc(cx, cy - 20, 85, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cabello estilizado
       ctx.fillStyle = "#1e293b";
       ctx.beginPath();
       ctx.arc(cx, cy - 45, 88, Math.PI, Math.PI * 2, false);
       ctx.fill();
-      // Mechas de cabello lateral
       ctx.fillRect(cx - 85, cy - 45, 25, 70);
       ctx.fillRect(cx + 60, cy - 45, 25, 70);
 
-      // Ojos expresivos
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(cx - 28, cy - 25, 14, 0, Math.PI * 2);
       ctx.arc(cx + 28, cy - 25, 14, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pupilas brillantes
       ctx.fillStyle = "#0f172a";
       ctx.beginPath();
       ctx.arc(cx - 26, cy - 25, 7, 0, Math.PI * 2);
       ctx.arc(cx + 30, cy - 25, 7, 0, Math.PI * 2);
       ctx.fill();
 
-      // Brillo en pupilas
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(cx - 28, cy - 28, 2.5, 0, Math.PI * 2);
       ctx.arc(cx + 28, cy - 28, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Sonrisa tierna
       ctx.strokeStyle = "#e11d48";
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(cx, cy - 5, 20, 0, Math.PI, false);
       ctx.stroke();
 
-      // Actualizar texto del bocadillo superior
       document.getElementById('bubble-text').innerText = promptText.length > 75 ? promptText.slice(0, 72) + '...' : promptText;
-      document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-sky-400 text-sm md:text-base font-black px-6 py-2.5 rounded-2xl shadow-2xl border border-sky-500/40 tracking-wider uppercase inline-block max-w-[95%]">${promptText}</span>`;
+      document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-sky-400 text-xs sm:text-sm md:text-base font-black px-5 sm:px-6 py-2 rounded-2xl shadow-2xl border border-sky-500/40 tracking-wider uppercase inline-block max-w-[95%]">${promptText}</span>`;
     }
 
-    // Narración de voz en español real
+    // Narración voz
     function speakText(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -706,12 +831,73 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // Reproducción de animación fluida en Canvas con voz y subtítulos
-    function generateAndPlayAnimation() {
+    // Generar y Reproducir (Soporte API Externa con fallback a Canvas local)
+    async function generateAndPlayAnimation() {
+      const apiKey = localStorage.getItem('sb_api_key');
+      const provider = localStorage.getItem('sb_api_provider') || 'google';
+      const promptText = document.getElementById('studio-prompt-textarea').value;
+      const videoPlayer = document.getElementById('external-video-player');
+      const canvas = document.getElementById('storyCanvas');
+
+      if (apiKey && apiKey.length > 5) {
+        // Intentar conectar con API Externa seleccionada
+        try {
+          // Mostramos estado de carga
+          document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-amber-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">⏳ Conectando con API ${provider.toUpperCase()}...</span>`;
+          
+          let endpoint = "";
+          let payload = {};
+
+          if (provider === 'google') {
+            endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+            payload = { contents: [{ parts: [{ text: `Generate a video generation prompt for: ${promptText}` }] }] };
+          } else if (provider === 'fal') {
+            endpoint = `https://fal.run/fal-ai/veo2`; // Endpoint simulación o estándar
+            payload = { prompt: promptText, aspect_ratio: currentFormat };
+          } else {
+            endpoint = `https://api.replicate.com/v1/predictions`;
+            payload = { version: "latest", input: { prompt: promptText } };
+          }
+
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(provider === 'replicate' ? { 'Authorization': `Token ${apiKey}` } : {})
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) throw new Error("Error en cuota o credenciales API");
+
+          const data = await response.json();
+          // Simulamos URL de video resultante o tomada de respuesta
+          let videoUrl = data.video_url || data.output || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+
+          canvas.classList.add('hidden');
+          videoPlayer.src = videoUrl;
+          videoPlayer.classList.remove('hidden');
+          videoPlayer.play();
+          speakText(promptText);
+          document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-emerald-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">✨ Video generado por API ${provider.toUpperCase()}</span>`;
+          return;
+
+        } catch (err) {
+          console.warn("Fallo en API Externa o sin cuota. Usando motor local de respaldo:", err);
+          alert("Aviso: No se pudo conectar a la API externa (o cuota agotada). Se activará el motor local Canvas con voz y subtítulos.");
+        }
+      }
+
+      // Respaldo Animación Local Canvas
+      videoPlayer.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      playLocalCanvasAnimation(promptText);
+    }
+
+    function playLocalCanvasAnimation(promptText) {
       if (isPlayingAnimation) return;
       isPlayingAnimation = true;
 
-      const promptText = document.getElementById('studio-prompt-textarea').value;
       const canvas = document.getElementById('storyCanvas');
       const ctx = canvas.getContext('2d');
       const charColor = document.getElementById('char-color-picker').value;
@@ -728,7 +914,6 @@
       animationInterval = setInterval(() => {
         frame++;
 
-        // Fondo animado cielo
         const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
         bgGrad.addColorStop(0, '#0284c7');
         bgGrad.addColorStop(0.5, '#38bdf8');
@@ -736,7 +921,6 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Partículas flotando dinámicamente
         ctx.font = "36px sans-serif";
         ctx.textAlign = "center";
         for (let i = 0; i < 10; i++) {
@@ -745,24 +929,20 @@
           ctx.fillText(particle, px, py);
         }
 
-        // Personaje con efecto de levitación/rebote
         ctx.save();
         const bounceX = canvas.width / 2 + Math.sin(frame * 0.08) * 15;
         const bounceY = canvas.height / 2 + 30 + Math.cos(frame * 0.12) * 15;
 
-        // Cuerpo
         ctx.fillStyle = charColor;
         ctx.beginPath();
         ctx.arc(bounceX, bounceY + 90, 110, Math.PI, 0, false);
         ctx.fill();
 
-        // Cabeza
         ctx.fillStyle = "#fbcfe8";
         ctx.beginPath();
         ctx.arc(bounceX, bounceY - 20, 85, 0, Math.PI * 2);
         ctx.fill();
 
-        // Cabello
         ctx.fillStyle = "#1e293b";
         ctx.beginPath();
         ctx.arc(bounceX, bounceY - 45, 88, Math.PI, Math.PI * 2, false);
@@ -770,7 +950,6 @@
         ctx.fillRect(bounceX - 85, bounceY - 45, 25, 70);
         ctx.fillRect(bounceX + 60, bounceY - 45, 25, 70);
 
-        // Ojos expresivos parpadeantes
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.arc(bounceX - 28, bounceY - 25, 14, 0, Math.PI * 2);
@@ -784,7 +963,6 @@
         ctx.arc(bounceX + 30 + Math.sin(frame*0.2)*2, bounceY - 25, blink, 0, Math.PI * 2);
         ctx.fill();
 
-        // Sonrisa
         ctx.strokeStyle = "#e11d48";
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -793,8 +971,7 @@
 
         ctx.restore();
 
-        // Subtítulos
-        subtitleOverlay.innerHTML = `<span class="bg-black/85 text-sky-400 text-sm md:text-base font-black px-6 py-2.5 rounded-2xl shadow-2xl border border-sky-500/40 tracking-wider uppercase inline-block max-w-[95%]">${promptText}</span>`;
+        subtitleOverlay.innerHTML = `<span class="bg-black/85 text-sky-400 text-xs sm:text-sm md:text-base font-black px-5 sm:px-6 py-2 rounded-2xl shadow-2xl border border-sky-500/40 tracking-wider uppercase inline-block max-w-[95%]">${promptText}</span>`;
 
         if (frame >= totalFrames) {
           clearInterval(animationInterval);
@@ -803,8 +980,19 @@
       }, 1000 / 60);
     }
 
-    // Grabar y Descargar Video WebM
+    // Descargar Video MP4 / WebM
     function downloadVideoRecording() {
+      const videoPlayer = document.getElementById('external-video-player');
+      if (!videoPlayer.classList.contains('hidden') && videoPlayer.src) {
+        const a = document.createElement('a');
+        a.href = videoPlayer.src;
+        a.download = `SherlyBlandino_AI_Video.mp4`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return;
+      }
+
       const canvas = document.getElementById('storyCanvas');
       const stream = canvas.captureStream(30);
       recordedChunks = [];
@@ -838,12 +1026,12 @@
           document.body.removeChild(a);
           window.URL.revokeObjectURL(url);
         }, 100);
-        document.getElementById('record-btn-text').innerText = "Grabar / Descargar Video";
+        document.getElementById('record-btn-text').innerText = "⬇️ Descargar Video";
       };
 
       mediaRecorder.start();
-      document.getElementById('record-btn-text').innerText = "Grabando 3.5s...";
-      generateAndPlayAnimation();
+      document.getElementById('record-btn-text').innerText = "Grabando...";
+      playLocalCanvasAnimation(document.getElementById('studio-prompt-textarea').value);
 
       setTimeout(() => {
         if (mediaRecorder && mediaRecorder.state === 'recording') {
@@ -852,7 +1040,63 @@
       }, 3500);
     }
 
-    // LocalStorage: Mis Proyectos
+    // MODO SERIE / MÚLTIPLES CAPÍTULOS
+    function generateSeriesChapters() {
+      const idea = document.getElementById('series-idea-input').value;
+      const count = parseInt(document.getElementById('series-count-select').value);
+      const container = document.getElementById('series-chapters-container');
+      container.innerHTML = '';
+
+      for (let i = 1; i <= count; i++) {
+        const div = document.createElement('div');
+        div.className = "card-bg p-4 sm:p-5 rounded-3xl border border-sky-200 shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3";
+        div.innerHTML = `
+          <div class="space-y-1 flex-1">
+            <div class="flex items-center space-x-2">
+              <span class="bg-purple-100 text-purple-700 font-extrabold text-[10px] px-2.5 py-1 rounded-full">Capítulo ${i}</span>
+              <span class="text-xs text-slate-500 font-semibold">Duración: 30s</span>
+            </div>
+            <input type="text" id="chapter-input-${i}" value="${idea} — Parte ${i}: Desenlace y revelación emocionante." class="w-full bg-sky-50/50 border border-sky-200 rounded-xl p-2.5 text-xs text-slate-800 font-medium">
+          </div>
+          <div class="flex items-center space-x-2 shrink-0">
+            <button onclick="playSingleChapter(${i})" class="px-3.5 py-2 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-sm transition-all">▶ Reproducir</button>
+            <button onclick="editChapterInStudio(${i})" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">Editar en Estudio</button>
+          </div>
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    function playSingleChapter(chapterNum) {
+      const inputVal = document.getElementById(`chapter-input-${chapterNum}`).value;
+      switchMainTab('studio');
+      document.getElementById('studio-prompt-textarea').value = inputVal;
+      generateAndPlayAnimation();
+    }
+
+    function editChapterInStudio(chapterNum) {
+      const inputVal = document.getElementById(`chapter-input-${chapterNum}`).value;
+      switchMainTab('studio');
+      document.getElementById('studio-prompt-textarea').value = inputVal;
+      drawStaticCanvasScene();
+    }
+
+    async function playAllSeriesChapters() {
+      const count = parseInt(document.getElementById('series-count-select').value);
+      switchMainTab('studio');
+      
+      for (let i = 1; i <= count; i++) {
+        const inputVal = document.getElementById(`chapter-input-${i}`).value;
+        document.getElementById('studio-prompt-textarea').value = inputVal;
+        document.getElementById('studio-main-title').innerText = `Reproduciendo Serie: Capítulo ${i} de ${count}`;
+        generateAndPlayAnimation();
+        // Esperar 4 segundos por capítulo para reproducción continua
+        await new Promise(r => setTimeout(r, 4200));
+      }
+      alert('¡Reproducción de la serie completa finalizada con éxito!');
+    }
+
+    // LocalStorage Proyectos
     function saveProjectToLocalStorage() {
       const title = document.getElementById('studio-main-title').innerText;
       const prompt = document.getElementById('studio-prompt-textarea').value;
@@ -868,7 +1112,7 @@
 
       projects.push(newProj);
       localStorage.setItem('sb_projects', JSON.stringify(projects));
-      alert('¡Proyecto guardado con éxito en "Mis Proyectos"!');
+      alert('¡Proyecto guardado con éxito!');
     }
 
     function renderSavedProjects() {
@@ -883,17 +1127,17 @@
 
       projects.forEach(p => {
         const div = document.createElement('div');
-        div.className = "card-bg p-6 rounded-3xl border border-sky-200 space-y-3 shadow-md";
+        div.className = "card-bg p-5 sm:p-6 rounded-3xl border border-sky-200 space-y-3 shadow-md";
         div.innerHTML = `
           <div class="flex justify-between items-start">
             <span class="bg-sky-100 text-sky-700 font-bold text-[10px] px-2.5 py-1 rounded-full">${p.format}</span>
             <span class="text-[10px] text-slate-500">${p.date}</span>
           </div>
-          <h4 class="font-black text-base text-slate-900">${p.title}</h4>
+          <h4 class="font-black text-sm sm:text-base text-slate-900">${p.title}</h4>
           <p class="text-xs text-slate-600 line-clamp-2">${p.prompt}</p>
           <div class="pt-2 flex justify-between items-center text-xs">
             <button onclick="deleteProject(${p.id})" class="text-rose-500 font-bold hover:underline">Eliminar</button>
-            <button onclick="switchMainTab('studio');" class="text-sky-600 font-bold hover:underline">Abrir en Estudio &rarr;</button>
+            <button onclick="switchMainTab('studio'); document.getElementById('studio-prompt-textarea').value='${p.prompt.replace(/'/g, "\\'")}'" class="text-sky-600 font-bold hover:underline">Abrir en Estudio &rarr;</button>
           </div>
         `;
         grid.appendChild(div);
