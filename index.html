@@ -634,7 +634,7 @@
             <h4 class="font-black text-lg text-slate-950">$6 <span class="text-xs font-normal text-slate-500">pago único</span></h4>
             <p class="text-xs text-slate-600 font-medium">Incluye 60 créditos = 4 escenas de 8 seg (32 seg en total) para comenzar a crear.</p>
           </div>
-          <button id="plan-btn-Prueba" onclick="selectPlan('Prueba', 60, '$6 Plan Prueba')" class="w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Prueba (+60)</button>
+          <button id="plan-btn-Prueba" onclick="selectPlan('Prueba', 'https://www.paypal.com/ncp/payment/56FZFF72EJ2R2')" class="w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Prueba (+60)</button>
         </div>
 
         <!-- Plan Creador -->
@@ -648,7 +648,7 @@
             <h4 class="font-black text-lg text-slate-950">$19 <span class="text-xs font-normal text-slate-500">/mes</span></h4>
             <p class="text-xs text-slate-600 font-medium">Incluye 300 créditos mensuales = 20 escenas de 8 seg (2 min 40 seg acumulados) y prioridad alta.</p>
           </div>
-          <button id="plan-btn-Creador" onclick="selectPlan('Creador', 300, '$19 Plan Creador')" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Creador (+300)</button>
+          <button id="plan-btn-Creador" onclick="selectPlan('Creador', 'https://www.paypal.com/ncp/payment/FB45YEJLQCPEU')" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Creador (+300)</button>
         </div>
 
         <!-- Plan Estudio -->
@@ -661,7 +661,7 @@
             <h4 class="font-black text-lg text-slate-950">$39 <span class="text-xs font-normal text-slate-500">/mes</span></h4>
             <p class="text-xs text-slate-600 font-medium">Incluye 800 créditos mensuales = 53 escenas de 8 seg (7 min 04 seg acumulados) y renderizado Full HD 1080p.</p>
           </div>
-          <button id="plan-btn-Estudio" onclick="selectPlan('Estudio', 800, '$39 Plan Estudio')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Estudio (+800)</button>
+          <button id="plan-btn-Estudio" onclick="selectPlan('Estudio', 'https://www.paypal.com/ncp/payment/J5RN5SFM7NLYQ')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Estudio (+800)</button>
         </div>
 
         <!-- Recarga Extra -->
@@ -671,7 +671,7 @@
             <h4 class="font-black text-lg text-slate-950">$6 <span class="text-xs font-normal text-slate-500">paquete</span></h4>
             <p class="text-xs text-slate-600 font-medium">Recarga rápida de 100 créditos = 6 escenas de 8 seg adicionales (48 seg extra) sin alterar tu plan activo.</p>
           </div>
-          <button onclick="buyExtraCredits(100, '$6 Recarga Extra')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Comprar Recarga (+100)</button>
+          <button onclick="buyExtraCredits('https://www.paypal.com/ncp/payment/CT4AAPX8AW6TG')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Comprar Recarga (+100)</button>
         </div>
       </div>
     </div>
@@ -788,13 +788,20 @@
       if (badge) badge.innerText = credits;
     }
 
+    // Funciones Modal Planes y Recargas (Aseguradas y conectadas)
     function openPlansModal() {
       updateActivePlanUI();
-      document.getElementById('plans-modal').classList.remove('hidden');
+      const plansModal = document.getElementById('plans-modal');
+      if (plansModal) {
+        plansModal.classList.remove('hidden');
+      }
     }
 
     function closePlansModal() {
-      document.getElementById('plans-modal').classList.add('hidden');
+      const plansModal = document.getElementById('plans-modal');
+      if (plansModal) {
+        plansModal.classList.add('hidden');
+      }
     }
 
     // Funciones Modal Guía de Guion
@@ -813,39 +820,19 @@
       closeGuideModal();
     }
 
-    // Selección de plan (permite subir/bajar libremente, pide confirmación y asigna los créditos base del plan sin acumularse infinitamente)
-    function selectPlan(planKey, creditsAmount, planFullName) {
-      const currentActivePlan = localStorage.getItem('sb_active_plan') || 'Prueba';
-      
-      if (currentActivePlan === planKey) {
-        alert(`Ya te encuentras en el ${planFullName}.`);
-        return;
-      }
-
-      const confirmChange = confirm(`¿Estás seguro de cambiar tu plan activo a ${planFullName}? Esto actualizará tu saldo a ${creditsAmount} créditos.`);
-      if (!confirmChange) {
-        return;
-      }
-
+    // Selección de plan: abre el enlace de PayPal real en una pestaña nueva
+    function selectPlan(planKey, paypalUrl) {
       localStorage.setItem('sb_active_plan', planKey);
-      localStorage.setItem('sb_credits', creditsAmount.toString());
-      updateCreditsDisplay();
       updateActivePlanUI();
-      closePlansModal();
-      alert(`¡Has cambiado tu plan activo a ${planFullName}! Se han establecido ${creditsAmount} créditos en tu cuenta de Sherly videos clik.`);
+      window.open(paypalUrl, '_blank');
     }
 
-    // Recarga extra (Pack Extra +100 créditos que no altera el plan activo)
-    function buyExtraCredits(amountToAdd, recargaName) {
-      let current = parseInt(localStorage.getItem('sb_credits') || '60');
-      current += amountToAdd;
-      localStorage.setItem('sb_credits', current.toString());
-      updateCreditsDisplay();
-      closePlansModal();
-      alert(`¡Has adquirido con éxito ${recargaName}! Se han sumado ${amountToAdd} créditos adicionales a tu cuenta de Sherly videos clik.`);
+    // Recarga extra: abre el enlace de PayPal real en una pestaña nueva
+    function buyExtraCredits(paypalUrl) {
+      window.open(paypalUrl, '_blank');
     }
 
-    // Actualizar interfaz visual del plan activo (La etiqueta ACTIVO aparece solo en el plan actual y se oculta en los demás)
+    // Actualizar interfaz visual del plan activo
     function updateActivePlanUI() {
       const activePlan = localStorage.getItem('sb_active_plan') || 'Prueba';
       const planNamesMap = {
@@ -854,41 +841,24 @@
         'Estudio': 'Plan Estudio'
       };
 
-      // Actualizar texto del botón de planes en la cabecera
       const headerSpan = document.getElementById('header-active-plan-name');
       if (headerSpan) {
         headerSpan.innerText = planNamesMap[activePlan] || 'Planes';
       }
 
-      // Actualizar tarjetas en el modal
       ['Prueba', 'Creador', 'Estudio'].forEach(key => {
         const card = document.getElementById(`plan-card-${key}`);
         const badge = document.getElementById(`plan-badge-${key}`);
-        const btn = document.getElementById(`plan-btn-${key}`);
 
-        if (card && badge && btn) {
+        if (card && badge) {
           if (key === activePlan) {
             card.classList.add('border-2', 'border-sky-500', 'bg-sky-50/50');
             badge.classList.remove('hidden');
             badge.innerText = 'PLAN ACTIVO';
             badge.className = 'text-[10px] font-black text-sky-700 bg-sky-200 px-2 py-0.5 rounded-full';
-            btn.innerText = 'Plan Actual';
-            btn.className = 'w-full py-2.5 bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-default';
-            btn.disabled = true;
           } else {
             card.classList.remove('border-2', 'border-sky-500', 'bg-sky-50/50');
             badge.classList.add('hidden');
-            btn.disabled = false;
-            if (key === 'Prueba') {
-              btn.innerText = 'Elegir Prueba (+60)';
-              btn.className = 'w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all';
-            } else if (key === 'Creador') {
-              btn.innerText = 'Elegir Creador (+300)';
-              btn.className = 'w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md transition-all';
-            } else if (key === 'Estudio') {
-              btn.innerText = 'Elegir Estudio (+800)';
-              btn.className = 'w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition-all';
-            }
           }
         }
       });
@@ -945,13 +915,11 @@
       vSeries.classList.add('hidden');
       vProjects.classList.add('hidden');
 
-      // Reset desktop nav
       ['home', 'studio', 'series', 'projects'].forEach(t => {
         const el = document.getElementById(`nav-tab-${t}`);
         if (el) el.className = "px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-sky-600 transition-all";
       });
 
-      // Reset mobile nav
       ['home', 'studio', 'series', 'projects'].forEach(t => {
         const el = document.getElementById(`mob-tab-${t}`);
         if (el) el.className = "flex flex-col items-center text-slate-500 text-[10px] font-semibold p-1";
@@ -998,7 +966,6 @@
         setFormat('16:9');
       }
 
-      // Ocultar video externo y mostrar canvas por defecto
       document.getElementById('external-video-player').classList.add('hidden');
       document.getElementById('storyCanvas').classList.remove('hidden');
 
@@ -1034,7 +1001,6 @@
       }
     }
 
-    // Actualización de Vista Previa al cambiar Guion, Color o Efecto (Sin descontar créditos)
     function onGuionOrParamChange() {
       drawStaticCanvasScene();
     }
@@ -1110,7 +1076,6 @@
       document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-sky-400 text-xs sm:text-sm md:text-base font-black px-5 sm:px-6 py-2 rounded-2xl shadow-2xl border border-sky-500/40 tracking-wider uppercase inline-block max-w-[95%]" style="color:var(--text-main);">${promptText}</span>`;
     }
 
-    // Narración voz
     function speakText(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -1120,7 +1085,6 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // Confirmación rápida antes de descontar los 15 créditos o llamar a la API
     async function runVideoGenerationFlow() {
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
       
@@ -1130,7 +1094,6 @@
         return;
       }
 
-      // Confirmación rápida solicitada
       const confirmGeneration = confirm("¿Generar esta escena de 8s por 15 créditos? (Sherly videos clik)");
       if (!confirmGeneration) {
         return;
@@ -1140,23 +1103,17 @@
         const success = await generateAndPlayAnimation();
 
         if (success === true) {
-          // Descuento de 15 créditos al finalizar con éxito
           currentCredits -= 15;
           localStorage.setItem('sb_credits', currentCredits.toString());
           updateCreditsDisplay();
-
-          // Guardar automáticamente la escena en Mis Proyectos (localStorage) y galería de sesión
           autoSaveGeneratedScene();
-        } else {
-          console.warn("Generación fallida o cancelada. Créditos protegidos en Sherly videos clik.");
         }
       } catch (err) {
-        console.error("Error capturado en la generación. Créditos protegidos:", err);
-        alert("La generación falló o se interrumpió. Tus créditos están protegidos y NO han sido descontados en Sherly videos clik.");
+        console.error("Error capturado en la generación:", err);
+        alert("La generación falló o se interrumpió. Tus créditos están protegidos.");
       }
     }
 
-    // Botón Repetir Vista Previa (Sin costo)
     async function repeatPreviewWithoutCost() {
       const promptText = document.getElementById('studio-prompt-textarea').value;
       const videoPlayer = document.getElementById('external-video-player');
@@ -1167,7 +1124,6 @@
       await playLocalCanvasAnimation(promptText);
     }
 
-    // Generar y Reproducir (Soporte API Externa con fallback a Canvas local de 8s)
     async function generateAndPlayAnimation() {
       const apiKey = localStorage.getItem('sb_api_key');
       const provider = localStorage.getItem('sb_api_provider') || 'google';
@@ -1216,8 +1172,8 @@
           return true;
 
         } catch (err) {
-          console.warn("Fallo en API Externa o sin cuota. Activando motor local de respaldo con créditos protegidos:", err);
-          alert("Aviso: No se pudo conectar a la API externa (o cuota agotada). Tus créditos están seguros y protegidos. Se activará el motor local Canvas de 8s con voz y subtítulos.");
+          console.warn("Fallo en API Externa. Activando motor local de respaldo:", err);
+          alert("Aviso: No se pudo conectar a la API externa. Tus créditos están seguros. Se activará el motor local Canvas de 8s.");
         }
       }
 
@@ -1235,131 +1191,111 @@
           return;
         }
         isPlayingAnimation = true;
+        speakText(promptText);
 
         const canvas = document.getElementById('storyCanvas');
         const ctx = canvas.getContext('2d');
         const charColor = document.getElementById('char-color-picker').value;
         const particle = document.getElementById('studio-particle-select').value;
-        const subtitleOverlay = document.getElementById('subtitle-overlay');
-
-        speakText(promptText);
 
         let frame = 0;
-        const totalFrames = 480; // Exactamente 8 segundos a 60 FPS
+        const totalFrames = 80; // 8 segundos aprox (10fps)
 
         if (animationInterval) clearInterval(animationInterval);
 
         animationInterval = setInterval(() => {
           frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
 
           const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-          bgGrad.addColorStop(0, '#0284c7');
-          bgGrad.addColorStop(0.5, '#38bdf8');
+          bgGrad.addColorStop(0, '#38bdf8');
           bgGrad.addColorStop(1, '#e0f2fe');
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-          ctx.font = "36px sans-serif";
+          ctx.font = "32px sans-serif";
           ctx.textAlign = "center";
-          for (let i = 0; i < 10; i++) {
-            let px = (i * 150 + frame * 2) % canvas.width;
-            let py = (i * 120 + frame * 3) % canvas.height;
+          for (let i = 0; i < 8; i++) {
+            let px = (i * 160 + frame * 4) % canvas.width;
+            let py = (i * 110 + Math.sin(frame * 0.1 + i) * 15) % canvas.height;
             ctx.fillText(particle, px, py);
           }
 
-          ctx.save();
-          const bounceX = canvas.width / 2 + Math.sin(frame * 0.08) * 15;
-          const bounceY = canvas.height / 2 + 30 + Math.cos(frame * 0.12) * 15;
+          const cx = canvas.width / 2 + Math.sin(frame * 0.2) * 10;
+          const cy = canvas.height / 2 + 30;
 
           ctx.fillStyle = charColor;
           ctx.beginPath();
-          ctx.arc(bounceX, bounceY + 90, 110, Math.PI, 0, false);
+          ctx.arc(cx, cy + 90, 110, Math.PI, 0, false);
           ctx.fill();
 
           ctx.fillStyle = "#fbcfe8";
           ctx.beginPath();
-          ctx.arc(bounceX, bounceY - 20, 85, 0, Math.PI * 2);
+          ctx.arc(cx, cy - 20, 85, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = "#1e293b";
           ctx.beginPath();
-          ctx.arc(bounceX, bounceY - 45, 88, Math.PI, Math.PI * 2, false);
+          ctx.arc(cx, cy - 45, 88, Math.PI, Math.PI * 2, false);
           ctx.fill();
-          ctx.fillRect(bounceX - 85, bounceY - 45, 25, 70);
-          ctx.fillRect(bounceX + 60, bounceY - 45, 25, 70);
+          ctx.fillRect(cx - 85, cy - 45, 25, 70);
+          ctx.fillRect(cx + 60, cy - 45, 25, 70);
 
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
-          ctx.arc(bounceX - 28, bounceY - 25, 14, 0, Math.PI * 2);
-          ctx.arc(bounceX + 28, bounceY - 25, 14, 0, Math.PI * 2);
+          ctx.arc(cx - 28, cy - 25, 14, 0, Math.PI * 2);
+          ctx.arc(cx + 28, cy - 25, 14, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = "#0f172a";
-          let blink = (frame % 70 === 0) ? 2 : 7;
           ctx.beginPath();
-          ctx.arc(bounceX - 26 + Math.sin(frame*0.2)*2, bounceY - 25, blink, 0, Math.PI * 2);
-          ctx.arc(bounceX + 30 + Math.sin(frame*0.2)*2, bounceY - 25, blink, 0, Math.PI * 2);
+          ctx.arc(cx - 26 + (frame % 2), cy - 25, 7, 0, Math.PI * 2);
+          ctx.arc(cx + 30 + (frame % 2), cy - 25, 7, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.strokeStyle = "#e11d48";
           ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.arc(bounceX, bounceY - 5, 20 + Math.sin(frame*0.1)*3, 0, Math.PI, false);
+          ctx.arc(cx, cy - 5, 22, 0, Math.PI, false);
           ctx.stroke();
-
-          ctx.restore();
-
-          subtitleOverlay.innerHTML = `<span class="bg-black/85 text-sky-400 text-xs sm:text-sm md:text-base font-black px-5 sm:px-6 py-2 rounded-2xl shadow-2xl border border-sky-500/40 tracking-wider uppercase inline-block max-w-[95%]" style="color:var(--text-main);">${promptText}</span>`;
 
           if (frame >= totalFrames) {
             clearInterval(animationInterval);
             isPlayingAnimation = false;
             resolve(true);
           }
-        }, 1000 / 60);
+        }, 100);
       });
     }
 
-    // Descargar Video MP4 / WebM (Exactamente 8 segundos)
+    // Grabación y Descarga de Video WebM / MP4 desde Canvas (8s)
     function downloadVideoRecording() {
-      const videoPlayer = document.getElementById('external-video-player');
-      if (!videoPlayer.classList.contains('hidden') && videoPlayer.src) {
-        const a = document.createElement('a');
-        a.href = videoPlayer.src;
-        a.download = `SherlyVideosClik_AI_Video_8s.mp4`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        return;
-      }
-
       const canvas = document.getElementById('storyCanvas');
       const stream = canvas.captureStream(30);
-      recordedChunks = [];
-
+      
       try {
         mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
       } catch (e) {
         try {
           mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
         } catch (err) {
-          alert('MediaRecorder no soportado en este navegador.');
+          alert("Tu navegador no soporta grabación directa de video desde canvas. Usa Google Chrome o Firefox.");
           return;
         }
       }
 
+      recordedChunks = [];
       mediaRecorder.ondataavailable = function(e) {
-        if (e.data.size > 0) {
-          recordedChunks.push(e.data);
-        }
+        if (e.data.size > 0) recordedChunks.push(e.data);
       };
 
       mediaRecorder.onstop = function() {
         const blob = new Blob(recordedChunks, { type: 'video/webm' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
+        a.style.display = 'none';
         a.href = url;
-        a.download = `SherlyVideosClik_${activeTemplateKey}_8s_${currentFormat}.webm`;
+        a.download = `Sherly-video-clik-escena-8s.webm`;
         document.body.appendChild(a);
         a.click();
         setTimeout(() => {
@@ -1369,185 +1305,149 @@
         document.getElementById('record-btn-text').innerText = "⬇️ Descargar Video (8s)";
       };
 
+      document.getElementById('record-btn-text').innerText = "🔴 Grabando escena de 8s...";
       mediaRecorder.start();
-      document.getElementById('record-btn-text').innerText = "Grabando 8s (Sherly videos clik)...";
-      playLocalCanvasAnimation(document.getElementById('studio-prompt-textarea').value);
 
-      setTimeout(() => {
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-          mediaRecorder.stop();
-        }
-      }, 8000);
-    }
-
-    // Guardado automático de escena generada en Mis Proyectos y Galería de Sesión
-    function autoSaveGeneratedScene() {
-      const title = document.getElementById('studio-main-title').innerText;
-      const prompt = document.getElementById('studio-prompt-textarea').value;
-      const projects = JSON.parse(localStorage.getItem('sb_projects') || '[]');
-      
-      const newProj = {
-        id: Date.now(),
-        title: title + " (Escena 8s)",
-        prompt: prompt,
-        format: currentFormat,
-        date: new Date().toLocaleDateString()
-      };
-
-      projects.unshift(newProj);
-      localStorage.setItem('sb_projects', JSON.stringify(projects));
-      renderSessionScenesGallery();
-    }
-
-    function renderSessionScenesGallery() {
-      const gallery = document.getElementById('session-scenes-gallery');
-      const projects = JSON.parse(localStorage.getItem('sb_projects') || '[]');
-      gallery.innerHTML = '';
-
-      if (projects.length === 0) {
-        gallery.innerHTML = `<p class="text-xs text-slate-500">Aún no hay escenas generadas en esta sesión. Presiona "Generar y Reproducir".</p>`;
-        return;
-      }
-
-      // Mostrar las últimas 6 escenas de la sesión
-      projects.slice(0, 6).forEach((p, idx) => {
-        const card = document.createElement('div');
-        card.className = "card-bg p-3.5 rounded-2xl border border-sky-200 shrink-0 w-64 shadow-sm flex flex-col justify-between space-y-2 cursor-pointer hover:border-sky-500 transition-all";
-        card.onclick = () => {
-          document.getElementById('studio-prompt-textarea').value = p.prompt;
-          drawStaticCanvasScene();
-          repeatPreviewWithoutCost();
-        };
-        card.innerHTML = `
-          <div class="flex justify-between items-center">
-            <span class="bg-sky-100 text-sky-700 font-bold text-[10px] px-2 py-0.5 rounded-full">Escena #${idx + 1}</span>
-            <span class="text-[10px] text-slate-400">8s</span>
-          </div>
-          <p class="text-xs text-slate-700 font-medium line-clamp-2">${p.prompt}</p>
-          <div class="text-[10px] text-sky-600 font-bold">▶ Cargar y Reproducir &rarr;</div>
-        `;
-        gallery.appendChild(card);
+      playLocalCanvasAnimation(document.getElementById('studio-prompt-textarea').value).then(() => {
+        setTimeout(() => {
+          if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+          }
+        }, 500);
       });
     }
 
-    // MODO SERIE / MÚLTIPLES CAPÍTULOS (Duración: 8s por capítulo)
-    function generateSeriesChapters() {
-      const idea = document.getElementById('series-idea-input').value;
-      const count = parseInt(document.getElementById('series-count-select').value);
-      const container = document.getElementById('series-chapters-container');
-      container.innerHTML = '';
-
-      for (let i = 1; i <= count; i++) {
-        const div = document.createElement('div');
-        div.className = "card-bg p-4 sm:p-5 rounded-3xl border border-sky-200 shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3";
-        div.innerHTML = `
-          <div class="space-y-1 flex-1">
-            <div class="flex items-center space-x-2">
-              <span class="bg-purple-100 text-purple-700 font-extrabold text-[10px] px-2.5 py-1 rounded-full">Capítulo ${i}</span>
-              <span class="text-xs text-slate-500 font-semibold">Duración: 8s</span>
-            </div>
-            <input type="text" id="chapter-input-${i}" value="${idea} — Parte ${i}: Desenlace y revelación emocionante en Sherly videos clik." class="w-full bg-sky-50/50 border border-sky-200 rounded-xl p-2.5 text-xs text-slate-800 font-medium">
-          </div>
-          <div class="flex items-center space-x-2 shrink-0">
-            <button onclick="playSingleChapter(${i})" class="px-3.5 py-2 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-sm transition-all">▶ Reproducir (8s)</button>
-            <button onclick="editChapterInStudio(${i})" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">Editar en Estudio</button>
-          </div>
-        `;
-        container.appendChild(div);
-      }
-    }
-
-    async function playSingleChapter(chapterNum) {
-      const inputVal = document.getElementById(`chapter-input-${chapterNum}`).value;
-      switchMainTab('studio');
-      document.getElementById('studio-prompt-textarea').value = inputVal;
-      await runVideoGenerationFlow();
-    }
-
-    function editChapterInStudio(chapterNum) {
-      const inputVal = document.getElementById(`chapter-input-${chapterNum}`).value;
-      switchMainTab('studio');
-      document.getElementById('studio-prompt-textarea').value = inputVal;
-      drawStaticCanvasScene();
-    }
-
-    async function playAllSeriesChapters() {
-      const count = parseInt(document.getElementById('series-count-select').value);
-      switchMainTab('studio');
-      
-      for (let i = 1; i <= count; i++) {
-        const inputVal = document.getElementById(`chapter-input-${i}`).value;
-        document.getElementById('studio-prompt-textarea').value = inputVal;
-        document.getElementById('studio-main-title').innerText = `Reproduciendo Serie Sherly videos clik: Capítulo ${i} de ${count} (8s)`;
-        await runVideoGenerationFlow();
-        await new Promise(r => setTimeout(r, 200));
-      }
-      alert('¡Reproducción de la serie completa (8s por capítulo) finalizada con éxito en Sherly videos clik!');
-    }
-
-    // LocalStorage Proyectos
-    function saveProjectToLocalStorage() {
-      const title = document.getElementById('studio-main-title').innerText;
+    // Galería de Sesión y Almacenamiento Local de Proyectos
+    function autoSaveGeneratedScene() {
       const prompt = document.getElementById('studio-prompt-textarea').value;
-      const projects = JSON.parse(localStorage.getItem('sb_projects') || '[]');
+      const title = document.getElementById('studio-main-title').innerText;
+      const projects = JSON.parse(localStorage.getItem('sb_saved_projects') || '[]');
       
       const newProj = {
         id: Date.now(),
         title: title,
         prompt: prompt,
-        format: currentFormat,
-        date: new Date().toLocaleDateString()
+        date: new Date().toLocaleDateString(),
+        format: currentFormat
       };
 
-      projects.push(newProj);
-      localStorage.setItem('sb_projects', JSON.stringify(projects));
-      alert('¡Proyecto guardado con éxito en Sherly videos clik!');
+      projects.unshift(newProj);
+      localStorage.setItem('sb_saved_projects', JSON.stringify(projects));
       renderSessionScenesGallery();
+    }
+
+    function saveProjectToLocalStorage() {
+      autoSaveGeneratedScene();
+      alert("¡Proyecto guardado con éxito en 'Mis Proyectos' de Sherly videos clik!");
+    }
+
+    function renderSessionScenesGallery() {
+      const container = document.getElementById('session-scenes-gallery');
+      if (!container) return;
+      const projects = JSON.parse(localStorage.getItem('sb_saved_projects') || '[]');
+
+      if (projects.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 italic">No hay escenas guardadas aún en esta sesión.</p>`;
+        return;
+      }
+
+      container.innerHTML = projects.slice(0, 6).map(p => `
+        <div class="shrink-0 w-44 card-bg p-3 rounded-2xl border border-sky-200 shadow-sm space-y-1 cursor-pointer hover:border-sky-500 transition-all" onclick="loadProjectToStudio('${p.prompt}', '${p.title}')">
+          <div class="aspect-video bg-gradient-to-r from-sky-400 to-blue-600 rounded-xl flex items-center justify-center text-white text-lg font-black">🎬</div>
+          <h5 class="font-bold text-xs text-slate-900 truncate">${p.title}</h5>
+          <p class="text-[10px] text-slate-500 truncate">${p.prompt}</p>
+        </div>
+      `).join('');
+    }
+
+    function loadProjectToStudio(prompt, title) {
+      document.getElementById('studio-prompt-textarea').value = prompt;
+      document.getElementById('studio-main-title').innerText = title;
+      switchMainTab('studio');
+      drawStaticCanvasScene();
     }
 
     function renderSavedProjects() {
       const grid = document.getElementById('saved-projects-grid');
-      const projects = JSON.parse(localStorage.getItem('sb_projects') || '[]');
-      grid.innerHTML = '';
+      if (!grid) return;
+      const projects = JSON.parse(localStorage.getItem('sb_saved_projects') || '[]');
 
       if (projects.length === 0) {
-        grid.innerHTML = `<p class="text-xs text-slate-600 col-span-full">No hay proyectos guardados todavía en Sherly videos clik. Crea uno nuevo en el Estudio Pro.</p>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-xs">No tienes proyectos guardados en Sherly videos clik todavía. ¡Genera uno en el Estudio Pro!</div>`;
         return;
       }
 
-      projects.forEach(p => {
-        const div = document.createElement('div');
-        div.className = "card-bg p-5 sm:p-6 rounded-3xl border border-sky-200 space-y-3 shadow-md";
-        div.innerHTML = `
-          <div class="flex justify-between items-start">
-            <span class="bg-sky-100 text-sky-700 font-bold text-[10px] px-2.5 py-1 rounded-full">${p.format}</span>
-            <span class="text-[10px] text-slate-500">${p.date}</span>
+      grid.innerHTML = projects.map(p => `
+        <div class="card-bg p-5 rounded-3xl border border-sky-200 shadow-xl space-y-3 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="bg-sky-100 text-sky-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full">${p.format || '16:9'}</span>
+              <span class="text-[10px] text-slate-500">${p.date}</span>
+            </div>
+            <h4 class="font-black text-sm text-slate-900">${p.title}</h4>
+            <p class="text-xs text-slate-600 line-clamp-3">${p.prompt}</p>
           </div>
-          <h4 class="font-black text-sm sm:text-base text-slate-900">${p.title}</h4>
-          <p class="text-xs text-slate-600 line-clamp-2">${p.prompt}</p>
-          <div class="pt-2 flex justify-between items-center text-xs">
-            <button onclick="deleteProject(${p.id})" class="text-rose-500 font-bold hover:underline">Eliminar</button>
-            <button onclick="switchMainTab('studio'); document.getElementById('studio-prompt-textarea').value='${p.prompt.replace(/'/g, "\\'")}'" class="text-sky-600 font-bold hover:underline">Abrir en Estudio &rarr;</button>
+          <div class="pt-2 flex items-center justify-between">
+            <button onclick="loadProjectToStudio('${p.prompt}', '${p.title}')" class="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Abrir en Estudio</button>
+            <button onclick="deleteSingleProject(${p.id})" class="text-xs text-rose-500 hover:underline font-bold">Eliminar</button>
           </div>
-        `;
-        grid.appendChild(div);
-      });
+        </div>
+      `).join('');
     }
 
-    function deleteProject(id) {
-      let projects = JSON.parse(localStorage.getItem('sb_projects') || '[]');
+    function deleteSingleProject(id) {
+      let projects = JSON.parse(localStorage.getItem('sb_saved_projects') || '[]');
       projects = projects.filter(p => p.id !== id);
-      localStorage.setItem('sb_projects', JSON.stringify(projects));
+      localStorage.setItem('sb_saved_projects', JSON.stringify(projects));
       renderSavedProjects();
       renderSessionScenesGallery();
     }
 
     function clearAllProjects() {
-      if (confirm('¿Estás seguro de borrar todos tus proyectos guardados en Sherly videos clik?')) {
-        localStorage.removeItem('sb_projects');
+      if (confirm("¿Estás seguro de borrar todos tus proyectos guardados?")) {
+        localStorage.removeItem('sb_saved_projects');
         renderSavedProjects();
         renderSessionScenesGallery();
       }
+    }
+
+    // Modo Serie / Múltiples Capítulos
+    function generateSeriesChapters() {
+      const idea = document.getElementById('series-idea-input').value;
+      const count = parseInt(document.getElementById('series-count-select').value) || 5;
+      const container = document.getElementById('series-chapters-container');
+      if (!container) return;
+
+      let html = '';
+      for (let i = 1; i <= count; i++) {
+        let chapterPrompt = `Capítulo ${i} de la serie: ${idea} - Escena clave ${i} con emoción y desarrollo argumental de 8 segundos.`;
+        html += `
+          <div class="panel-bg p-4 sm:p-5 rounded-2xl border border-sky-200 shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="space-y-1">
+              <span class="bg-purple-100 text-purple-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full">Capítulo ${i} de ${count} (8s)</span>
+              <h4 class="font-black text-sm text-slate-900">Episodio ${i}: Desarrollo de la Historia</h4>
+              <p class="text-xs text-slate-600">${chapterPrompt}</p>
+            </div>
+            <div class="flex items-center space-x-2 shrink-0 w-full sm:w-auto justify-end">
+              <button onclick="loadChapterIntoStudio('${chapterPrompt.replace(/'/g, "\\'")}', 'Capítulo ${i}: Serie Pro')" class="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-sm transition-all">Editar / Generar</button>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function loadChapterIntoStudio(prompt, title) {
+      document.getElementById('studio-prompt-textarea').value = prompt;
+      document.getElementById('studio-main-title').innerText = title;
+      switchMainTab('studio');
+      drawStaticCanvasScene();
+    }
+
+    async function playAllSeriesChapters() {
+      alert("Iniciando reproducción continua de la serie completa (8s por capítulo) en Sherly videos clik.");
+      switchMainTab('studio');
+      await runVideoGenerationFlow();
     }
   </script>
 </body>
