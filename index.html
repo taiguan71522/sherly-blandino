@@ -340,7 +340,7 @@
       <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-lg space-y-6">
         <div class="space-y-1">
           <h3 class="text-base sm:text-lg font-black text-slate-900">Guion y Parámetros del Video — Sherly videos clik</h3>
-          <p class="text-xs text-slate-600">Al modificar el guion, el color o el efecto, la vista previa se actualiza automáticamente. Al presionar "Generar y Reproducir", el sistema intentará usar la API externa configurada; si hay un error o falla, no se descontarán créditos. Cada escena dura exactamente 8 segundos.</p>
+          <p class="text-xs text-slate-600">Al modificar el guion, el color o el efecto, la vista previa se actualiza automáticamente. Al presionar "Generar y Reproducir", se pedirá confirmación para descontar 15 créditos por cada escena de 8s. Cada escena dura exactamente 8 segundos.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -375,7 +375,7 @@
           </div>
 
           <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-            <span class="text-[11px] text-sky-700 font-semibold bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200 text-center">Costo: 15 créditos por escena (8 seg). Solo se descuentan si la generación finaliza con éxito. Si falla, los créditos están protegidos.</span>
+            <span class="text-[11px] text-sky-700 font-semibold bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200 text-center">Costo: 15 créditos por escena (8 seg).</span>
             <button onclick="runVideoGenerationFlow()" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-xl shadow-sky-500/30 transition-all flex items-center justify-center space-x-2 shrink-0">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               <span>Generar y Reproducir Video / Animación</span>
@@ -437,6 +437,28 @@
             <span>Sherly videos clik AI</span>
           </div>
         </div>
+
+        <!-- Botones de Acción Posterior y Galería de Sesión -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-sky-100">
+          <div class="flex items-center space-x-2">
+            <button onclick="repeatPreviewWithoutCost()" class="px-4 py-2.5 bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs rounded-xl shadow-sm transition-all flex items-center space-x-1.5">
+              <span>🔄 Repetir Vista Previa (Sin costo)</span>
+            </button>
+            <button onclick="switchMainTab('series')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">
+              ← Volver a Capítulos
+            </button>
+          </div>
+          <span class="text-xs text-slate-500 font-semibold">Escenas guardadas en sesión actual</span>
+        </div>
+
+        <!-- Galería Horizontal de Escenas Listas en esta Sesión -->
+        <div class="space-y-3 pt-2">
+          <h4 class="font-black text-sm text-slate-900">Escenas Listas en esta Sesión — Sherly videos clik</h4>
+          <div id="session-scenes-gallery" class="flex overflow-x-auto space-x-3 pb-3 scrollbar-thin">
+            <!-- Se llena con JS -->
+          </div>
+        </div>
+
       </div>
 
     </div>
@@ -464,6 +486,7 @@
           <div class="space-y-2">
             <label class="block text-xs font-bold text-slate-800">Número de Capítulos:</label>
             <select id="series-count-select" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 text-xs font-bold text-slate-800">
+              <option value="4">4 Capítulos (Plan Prueba - 60 créditos)</option>
               <option value="3">3 Capítulos</option>
               <option value="5" selected>5 Capítulos</option>
               <option value="10">10 Capítulos</option>
@@ -697,6 +720,7 @@
       checkApiStatusBadge();
       generateSeriesChapters();
       updateActivePlanUI();
+      renderSessionScenesGallery();
     });
 
     // Créditos iniciales en localStorage (iniciando en 60)
@@ -746,7 +770,7 @@
       alert(`¡Has adquirido con éxito ${recargaName}! Se han sumado ${amountToAdd} créditos adicionales a tu cuenta de Sherly videos clik.`);
     }
 
-    // Actualizar interfaz visual del plan activo
+    // Actualizar interfaz visual del plan activo (Etiqueta ACTIVO aparece únicamente en el plan seleccionado y se oculta en los otros)
     function updateActivePlanUI() {
       const activePlan = localStorage.getItem('sb_active_plan') || 'Prueba';
       const planNamesMap = {
@@ -1021,8 +1045,7 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // Validación estricta de créditos antes de generar (15 créditos por escena de 8s).
-    // LOS CRÉDITOS NUNCA SE DESCUENTAN SI FALLA UNA GENERACIÓN. El cobro ocurre exclusivamente al finalizar con éxito.
+    // 3) Confirmación rápida antes de descontar los 15 créditos o llamar a la API
     async function runVideoGenerationFlow() {
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
       
@@ -1032,21 +1055,41 @@
         return;
       }
 
-      // Intentar generación y reproducción. Si hay un error, se captura y no se descuentan créditos.
+      // Confirmación rápida solicitada
+      const confirmGeneration = confirm("¿Generar esta escena de 8s por 15 créditos? (Sherly videos clik)");
+      if (!confirmGeneration) {
+        return;
+      }
+
       try {
         const success = await generateAndPlayAnimation();
 
         if (success === true) {
+          // 4) Descuento de 15 créditos al finalizar con éxito
           currentCredits -= 15;
           localStorage.setItem('sb_credits', currentCredits.toString());
           updateCreditsDisplay();
+
+          // 4) Guardar automáticamente la escena en Mis Proyectos (localStorage) y galería de sesión
+          autoSaveGeneratedScene();
         } else {
-          console.warn("Generación fallida o cancelada. Los créditos están protegidos y no se han descontado en Sherly videos clik.");
+          console.warn("Generación fallida o cancelada. Créditos protegidos en Sherly videos clik.");
         }
       } catch (err) {
         console.error("Error capturado en la generación. Créditos protegidos:", err);
         alert("La generación falló o se interrumpió. Tus créditos están protegidos y NO han sido descontados en Sherly videos clik.");
       }
+    }
+
+    // Botón Repetir Vista Previa (Sin costo)
+    async function repeatPreviewWithoutCost() {
+      const promptText = document.getElementById('studio-prompt-textarea').value;
+      const videoPlayer = document.getElementById('external-video-player');
+      const canvas = document.getElementById('storyCanvas');
+
+      videoPlayer.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      await playLocalCanvasAnimation(promptText);
     }
 
     // Generar y Reproducir (Soporte API Externa con fallback a Canvas local de 8s)
@@ -1262,6 +1305,56 @@
       }, 8000);
     }
 
+    // 4) Guardado automático de escena generada en Mis Proyectos y Galería de Sesión
+    function autoSaveGeneratedScene() {
+      const title = document.getElementById('studio-main-title').innerText;
+      const prompt = document.getElementById('studio-prompt-textarea').value;
+      const projects = JSON.parse(localStorage.getItem('sb_projects') || '[]');
+      
+      const newProj = {
+        id: Date.now(),
+        title: title + " (Escena 8s)",
+        prompt: prompt,
+        format: currentFormat,
+        date: new Date().toLocaleDateString()
+      };
+
+      projects.unshift(newProj);
+      localStorage.setItem('sb_projects', JSON.stringify(projects));
+      renderSessionScenesGallery();
+    }
+
+    function renderSessionScenesGallery() {
+      const gallery = document.getElementById('session-scenes-gallery');
+      const projects = JSON.parse(localStorage.getItem('sb_projects') || '[]');
+      gallery.innerHTML = '';
+
+      if (projects.length === 0) {
+        gallery.innerHTML = `<p class="text-xs text-slate-500">Aún no hay escenas generadas en esta sesión. Presiona "Generar y Reproducir".</p>`;
+        return;
+      }
+
+      // Mostrar las últimas 6 escenas de la sesión
+      projects.slice(0, 6).forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = "card-bg p-3.5 rounded-2xl border border-sky-200 shrink-0 w-64 shadow-sm flex flex-col justify-between space-y-2 cursor-pointer hover:border-sky-500 transition-all";
+        card.onclick = () => {
+          document.getElementById('studio-prompt-textarea').value = p.prompt;
+          drawStaticCanvasScene();
+          repeatPreviewWithoutCost();
+        };
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="bg-sky-100 text-sky-700 font-bold text-[10px] px-2 py-0.5 rounded-full">Escena #${idx + 1}</span>
+            <span class="text-[10px] text-slate-400">8s</span>
+          </div>
+          <p class="text-xs text-slate-700 font-medium line-clamp-2">${p.prompt}</p>
+          <div class="text-[10px] text-sky-600 font-bold">▶ Cargar y Reproducir &rarr;</div>
+        `;
+        gallery.appendChild(card);
+      });
+    }
+
     // MODO SERIE / MÚLTIPLES CAPÍTULOS (Duración: 8s por capítulo)
     function generateSeriesChapters() {
       const idea = document.getElementById('series-idea-input').value;
@@ -1334,6 +1427,7 @@
       projects.push(newProj);
       localStorage.setItem('sb_projects', JSON.stringify(projects));
       alert('¡Proyecto guardado con éxito en Sherly videos clik!');
+      renderSessionScenesGallery();
     }
 
     function renderSavedProjects() {
@@ -1370,12 +1464,14 @@
       projects = projects.filter(p => p.id !== id);
       localStorage.setItem('sb_projects', JSON.stringify(projects));
       renderSavedProjects();
+      renderSessionScenesGallery();
     }
 
     function clearAllProjects() {
       if (confirm('¿Estás seguro de borrar todos tus proyectos guardados en Sherly videos clik?')) {
         localStorage.removeItem('sb_projects');
         renderSavedProjects();
+        renderSessionScenesGallery();
       }
     }
   </script>
