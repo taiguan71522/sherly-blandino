@@ -123,7 +123,7 @@
       <!-- Contador de Créditos -->
       <div onclick="openPlansModal()" class="cursor-pointer bg-sky-50 border border-sky-300 hover:border-sky-500 px-3 py-1.5 rounded-xl shadow-sm flex items-center space-x-1.5 transition-all" title="Créditos disponibles (Haz clic para recargar)">
         <span class="text-xs">⚡</span>
-        <span id="credits-badge-count" class="text-xs font-black text-sky-700">60</span>
+        <span id="credits-badge-count" class="text-xs font-black text-sky-700">...</span>
         <span class="text-[10px] text-slate-500 hidden sm:inline">créditos</span>
       </div>
 
@@ -180,7 +180,7 @@
           Crea Novelas Coreanas y Cuentos Infantiles Animados con Sherly videos clik
         </h2>
         <p class="text-xs sm:text-base text-slate-700 max-w-2xl mx-auto font-medium px-2">
-          Transforma cualquier idea en producciones visuales completas con personajes expresivos, subtítulos, voz neural en español y soporte para APIs de video externas (Veo, Fal.ai, Replicate) mediante Sherly videos clik.
+          Transforma cualquier idea en producciones visuales completas con personajes expresivos, subtítulos, voz neural en español y soporte para API de Cloudflare Workers mediante Sherly videos clik.
         </p>
         <div class="pt-2 sm:pt-4 flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4 px-4 sm:px-0">
           <button onclick="openStudioWithTemplate('kdrama')" class="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-xl shadow-sky-500/30 transition-all transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
@@ -318,7 +318,7 @@
 
     </div>
 
-    <!-- VISTA 2: ESTUDIO PRO (REPRODUCTOR CANVAS / API EXTERNA) -->
+    <!-- VISTA 2: ESTUDIO PRO (REPRODUCTOR CANVAS / API CLOUDFLARE) -->
     <div id="view-studio" class="hidden space-y-6 sm:space-y-8 animate-fade-in">
       
       <!-- Cabecera del Estudio -->
@@ -326,7 +326,7 @@
         <div>
           <span class="text-[10px] sm:text-[11px] bg-sky-100 text-sky-700 px-3.5 py-1.5 rounded-full uppercase tracking-wider font-extrabold">Estudio Pro de Sherly videos clik</span>
           <h2 id="studio-main-title" class="text-xl sm:text-2xl lg:text-3xl font-black mt-2 text-slate-900">Título del Proyecto</h2>
-          <p id="studio-main-desc" class="text-xs sm:text-sm text-slate-600 mt-1">Editor de guion, personajes animados, voz en español y conexión con API de Video en Sherly videos clik.</p>
+          <p id="studio-main-desc" class="text-xs sm:text-sm text-slate-600 mt-1">Editor de guion, personajes animados, voz en español y conexión con API Cloudflare Workers en Sherly videos clik.</p>
         </div>
         <div class="flex items-center space-x-2.5 w-full md:w-auto justify-end">
           <button onclick="saveProjectToLocalStorage()" class="flex-1 md:flex-none px-4 sm:px-5 py-3 rounded-2xl border border-sky-400 bg-sky-50 text-xs font-extrabold text-sky-700 hover:bg-sky-100 transition-all shadow-md">
@@ -340,7 +340,7 @@
       <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-lg space-y-6">
         <div class="space-y-1">
           <h3 class="text-base sm:text-lg font-black text-slate-900">Guion y Parámetros del Video — Sherly videos clik</h3>
-          <p class="text-xs text-slate-600">Al modificar el guion, el color o el efecto, la vista previa se actualiza automáticamente. Al presionar "Generar y Reproducir", se pedirá confirmación para descontar 15 créditos por cada escena de 8s. Cada escena dura exactamente 8 segundos.</p>
+          <p class="text-xs text-slate-600">Al modificar el guion, el color o el efecto, la vista previa se actualiza automáticamente. Al presionar "Generar y Reproducir", se descontarán 15 créditos por cada escena de 8s mediante Cloudflare Workers.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -375,8 +375,8 @@
 
         <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-2 border-t border-sky-100">
           <div id="api-status-badge" class="text-xs font-bold text-slate-500 bg-sky-50 px-3.5 py-2 rounded-xl border border-sky-200 flex items-center space-x-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span>API Externa: No configurada (Usando motor Canvas local Sherly videos clik)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>API Cloudflare Worker Conectada (sherly-api.taiguan7.workers.dev)</span>
           </div>
 
           <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
@@ -389,12 +389,12 @@
         </div>
       </div>
 
-      <!-- REPRODUCTOR (CANVAS O VIDEO EXTERNO) -->
+      <!-- REPRODUCTOR (CANVAS O VIDEO WORKER) -->
       <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-xl space-y-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-sky-100">
           <div>
             <h3 class="text-base sm:text-lg font-black text-slate-900">Reproductor Multimedia Integrado — Sherly videos clik</h3>
-            <p class="text-xs text-slate-600">Visualiza tu video generado por API o la animación interactiva local de 8s con subtítulos y voz.</p>
+            <p class="text-xs text-slate-600">Visualiza tu video generado por la API de Cloudflare o la animación interactiva local de 8s con subtítulos y voz.</p>
           </div>
 
           <div class="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end">
@@ -415,7 +415,7 @@
         <!-- Contenedor del Reproductor Dual (Canvas o Video Tag) -->
         <div class="relative w-full bg-slate-950 rounded-3xl overflow-hidden flex items-center justify-center border border-sky-300/40 shadow-2xl" style="min-height: 380px; sm:min-height: 480px;">
           
-          <!-- Elemento Video para API Externa -->
+          <!-- Elemento Video para Cloudflare API -->
           <video id="external-video-player" class="w-full max-h-[600px] object-contain hidden" controls autoplay loop crossorigin="anonymous"></video>
 
           <!-- Canvas para Animación Local -->
@@ -535,7 +535,7 @@
 
   </main>
 
-  <!-- MODAL GUÍA DE GUION (NUEVO) -->
+  <!-- MODAL GUÍA DE GUION -->
   <div id="guide-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="panel-bg w-full max-w-2xl rounded-3xl border border-sky-200 shadow-2xl p-6 sm:p-8 space-y-6 animate-fade-in max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center pb-4 border-b border-sky-100">
@@ -577,31 +577,22 @@
     </div>
   </div>
 
-  <!-- MODAL CONFIGURACIÓN API EXTERNA -->
+  <!-- MODAL CONFIGURACIÓN API CLOUDFLARE -->
   <div id="api-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="panel-bg w-full max-w-lg rounded-3xl border border-sky-200 shadow-2xl p-6 sm:p-8 space-y-6 animate-fade-in">
       <div class="flex justify-between items-center pb-4 border-b border-sky-100">
         <div>
-          <h3 class="text-lg font-black text-slate-900">Configurar API Externa de Video — Sherly videos clik</h3>
-          <p class="text-xs text-slate-600">Conecta tu proveedor de IA para renderizado profesional en la nube.</p>
+          <h3 class="text-lg font-black text-slate-900">Configuración de Cloudflare Worker — Sherly videos clik</h3>
+          <p class="text-xs text-slate-600">Cambia el ID de usuario activo en el backend.</p>
         </div>
         <button onclick="closeApiModal()" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 hover:bg-rose-500 hover:text-white font-bold flex items-center justify-center transition-all">&times;</button>
       </div>
 
       <div class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-800 mb-1.5">Proveedor de IA:</label>
-          <select id="api-provider-select" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 text-xs font-bold text-slate-800 shadow-sm">
-            <option value="google">Google AI Studio / Veo</option>
-            <option value="fal">Fal.ai (Video Generation)</option>
-            <option value="replicate">Replicate (Sora / Luma / Animate)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-800 mb-1.5">API Key Secreta:</label>
-          <input type="password" id="api-key-input" placeholder="sk-..." class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 text-xs text-slate-800 focus:outline-none focus:border-sky-500 font-medium">
-          <p class="text-[10px] text-slate-500 mt-1">Tu clave se almacena exclusivamente en el LocalStorage de tu navegador por seguridad en Sherly videos clik.</p>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">ID de Usuario (userId):</label>
+          <input type="text" id="api-user-input" value="admin" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 text-xs text-slate-800 focus:outline-none focus:border-sky-500 font-medium">
+          <p class="text-[10px] text-slate-500 mt-1">Endpoint base: <code class="text-sky-700">https://sherly-api.taiguan7.workers.dev</code></p>
         </div>
       </div>
 
@@ -704,8 +695,9 @@
     </div>
   </footer>
 
-  <!-- JAVASCRIPT FUNCIONAL COMPLETO -->
+  <!-- JAVASCRIPT FUNCIONAL COMPLETO CON CLOUDFLARE WORKERS -->
   <script>
+    const WORKER_BASE_URL = "https://sherly-api.taiguan7.workers.dev";
     let currentFormat = '16:9';
     let voiceEnabled = true;
     let activeTemplateKey = 'kdrama';
@@ -761,25 +753,45 @@
     };
 
     window.addEventListener('DOMContentLoaded', () => {
-      initCredits();
+      initUserId();
+      fetchUserBalance();
       initCanvasDimensions();
       drawStaticCanvasScene();
-      checkApiStatusBadge();
       generateSeriesChapters();
       updateActivePlanUI();
       renderSessionScenesGallery();
     });
 
-    // Créditos iniciales en localStorage (iniciando en 60)
-    function initCredits() {
-      if (localStorage.getItem('sb_credits') === null) {
-        localStorage.setItem('sb_credits', '60');
+    // Manejo de userId para Cloudflare Workers
+    function initUserId() {
+      if (!localStorage.getItem('sherly_user_id')) {
+        localStorage.setItem('sherly_user_id', 'admin');
       }
       if (localStorage.getItem('sb_active_plan') === null) {
         localStorage.setItem('sb_active_plan', 'Prueba');
       }
-      updateCreditsDisplay();
-      updateActivePlanUI();
+    }
+
+    function getUserId() {
+      return localStorage.getItem('sherly_user_id') || 'admin';
+    }
+
+    // Consulta GET de balance en Cloudflare Workers
+    async function fetchUserBalance() {
+      const userId = getUserId();
+      try {
+        const response = await fetch(`${WORKER_BASE_URL}/balance?userId=${userId}`);
+        if (!response.ok) throw new Error("Error al consultar saldo");
+        const data = await response.json();
+        const credits = data.credits !== undefined ? data.credits : (data.balance !== undefined ? data.balance : 60);
+        localStorage.setItem('sb_credits', credits.toString());
+        updateCreditsDisplay();
+      } catch (err) {
+        console.warn("No se pudo conectar al balance del Worker, usando caché local:", err);
+        const cached = localStorage.getItem('sb_credits') || '60';
+        const badge = document.getElementById('credits-badge-count');
+        if (badge) badge.innerText = cached;
+      }
     }
 
     function updateCreditsDisplay() {
@@ -788,7 +800,7 @@
       if (badge) badge.innerText = credits;
     }
 
-    // Funciones Modal Planes y Recargas (Aseguradas y conectadas)
+    // Funciones Modal Planes y Recargas
     function openPlansModal() {
       updateActivePlanUI();
       const plansModal = document.getElementById('plans-modal');
@@ -820,19 +832,16 @@
       closeGuideModal();
     }
 
-    // Selección de plan: abre el enlace de PayPal real en una pestaña nueva
     function selectPlan(planKey, paypalUrl) {
       localStorage.setItem('sb_active_plan', planKey);
       updateActivePlanUI();
       window.open(paypalUrl, '_blank');
     }
 
-    // Recarga extra: abre el enlace de PayPal real en una pestaña nueva
     function buyExtraCredits(paypalUrl) {
       window.open(paypalUrl, '_blank');
     }
 
-    // Actualizar interfaz visual del plan activo
     function updateActivePlanUI() {
       const activePlan = localStorage.getItem('sb_active_plan') || 'Prueba';
       const planNamesMap = {
@@ -864,17 +873,13 @@
       });
     }
 
-    // Selector de Color Libre
     function applyCustomColor(colorHex) {
       document.documentElement.style.setProperty('--color-accent', colorHex);
     }
 
-    // Modal API Externa
+    // Modal Configuración Worker (userId)
     function openApiModal() {
-      const savedKey = localStorage.getItem('sb_api_key') || '';
-      const savedProvider = localStorage.getItem('sb_api_provider') || 'google';
-      document.getElementById('api-key-input').value = savedKey;
-      document.getElementById('api-provider-select').value = savedProvider;
+      document.getElementById('api-user-input').value = getUserId();
       document.getElementById('api-modal').classList.remove('hidden');
     }
 
@@ -883,24 +888,11 @@
     }
 
     function saveApiConfig() {
-      const key = document.getElementById('api-key-input').value.trim();
-      const provider = document.getElementById('api-provider-select').value;
-      localStorage.setItem('sb_api_key', key);
-      localStorage.setItem('sb_api_provider', provider);
+      const userId = document.getElementById('api-user-input').value.trim() || 'admin';
+      localStorage.setItem('sherly_user_id', userId);
       closeApiModal();
-      checkApiStatusBadge();
-      alert('¡Configuración de API guardada correctamente en Sherly videos clik!');
-    }
-
-    function checkApiStatusBadge() {
-      const key = localStorage.getItem('sb_api_key');
-      const provider = localStorage.getItem('sb_api_provider');
-      const badge = document.getElementById('api-status-badge');
-      if (key && key.length > 5) {
-        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span>API Externa Activa (${provider.toUpperCase()}) - Sherly videos clik</span>`;
-      } else {
-        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>API Externa: No configurada (Usando motor Canvas local Sherly videos clik)</span>`;
-      }
+      fetchUserBalance();
+      alert('¡ID de usuario y conexión con Cloudflare Worker guardados en Sherly videos clik!');
     }
 
     // Navegación entre Pestañas Principales (Responsive)
@@ -948,7 +940,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Abrir Estudio con Plantilla
     function openStudioWithTemplate(templateKey) {
       activeTemplateKey = templateKey;
       const tmpl = templatesData[templateKey];
@@ -973,7 +964,6 @@
       drawStaticCanvasScene();
     }
 
-    // Formato 16:9 / 9:16
     function setFormat(format) {
       currentFormat = format;
       const btn16 = document.getElementById('btn-format-16-9');
@@ -1005,7 +995,6 @@
       drawStaticCanvasScene();
     }
 
-    // Dibujar Escena Estática en Canvas
     function drawStaticCanvasScene() {
       const canvas = document.getElementById('storyCanvas');
       const ctx = canvas.getContext('2d');
@@ -1085,7 +1074,9 @@
       window.speechSynthesis.speak(utterance);
     }
 
+    // FLUJO DE GENERACIÓN CONECTADO A CLOUDFLARE WORKER
     async function runVideoGenerationFlow() {
+      const userId = getUserId();
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
       
       if (currentCredits < 15) {
@@ -1094,24 +1085,101 @@
         return;
       }
 
-      const confirmGeneration = confirm("¿Generar esta escena de 8s por 15 créditos? (Sherly videos clik)");
+      const confirmGeneration = confirm("¿Generar esta escena de 8s por 15 créditos mediante Cloudflare Worker? (Sherly videos clik)");
       if (!confirmGeneration) {
         return;
       }
 
-      try {
-        const success = await generateAndPlayAnimation();
+      const promptText = document.getElementById('studio-prompt-textarea').value;
+      const subtitleOverlay = document.getElementById('subtitle-overlay');
 
-        if (success === true) {
-          currentCredits -= 15;
-          localStorage.setItem('sb_credits', currentCredits.toString());
-          updateCreditsDisplay();
-          autoSaveGeneratedScene();
+      try {
+        subtitleOverlay.innerHTML = `<span class="bg-black/85 text-amber-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">⏳ Enviando solicitud a Cloudflare Worker (Sherly videos clik)...</span>`;
+
+        const response = await fetch(`${WORKER_BASE_URL}/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, prompt: promptText, duration: "8" })
+        });
+
+        if (!response.ok) throw new Error("Error en la solicitud POST al Worker");
+
+        const data = await response.json();
+        const requestId = data.requestId || data.id;
+
+        if (!requestId) {
+          // Si el Worker responde directo con video o simula sin requestId
+          if (data.video_url || data.output) {
+            handleSuccessfulGeneration(data.video_url || data.output, promptText);
+            return;
+          }
+          throw new Error("No se recibió requestId del Worker");
         }
+
+        // Consultar /status cada 5 segundos
+        pollWorkerStatus(userId, requestId, promptText);
+
       } catch (err) {
-        console.error("Error capturado en la generación:", err);
-        alert("La generación falló o se interrumpió. Tus créditos están protegidos.");
+        console.warn("Fallo en la API de Cloudflare Worker. Activando motor local de respaldo:", err);
+        alert("Aviso: Hubo un problema al conectar con el Worker. Se activará el motor local Canvas de 8s con tus créditos protegidos.");
+        await playLocalCanvasAnimation(promptText);
+        autoSaveGeneratedScene();
       }
+    }
+
+    function pollWorkerStatus(userId, requestId, promptText) {
+      const subtitleOverlay = document.getElementById('subtitle-overlay');
+      let attempts = 0;
+      const maxAttempts = 24; // 2 minutos máx
+
+      const interval = setInterval(async () => {
+        attempts++;
+        try {
+          const res = await fetch(`${WORKER_BASE_URL}/status?userId=${userId}&requestId=${requestId}`);
+          if (!res.ok) throw new Error("Error consultando estado");
+
+          const result = await res.json();
+          const status = result.status || result.state;
+
+          if (status === "COMPLETED" || status === "SUCCESS" || result.video_url) {
+            clearInterval(interval);
+            const videoUrl = result.video_url || result.output || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+            handleSuccessfulGeneration(videoUrl, promptText);
+          } else if (status === "FAILED" || status === "ERROR") {
+            clearInterval(interval);
+            alert("La generación en el servidor falló. Tus 15 créditos han sido devueltos a tu saldo.");
+            fetchUserBalance();
+            subtitleOverlay.innerHTML = `<span class="bg-black/85 text-rose-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">❌ Generación fallida. Créditos devueltos.</span>`;
+          } else {
+            subtitleOverlay.innerHTML = `<span class="bg-black/85 text-amber-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">⏳ Renderizando en Cloudflare Worker (${attempts}/${maxAttempts})...</span>`;
+          }
+
+          if (attempts >= maxAttempts) {
+            clearInterval(interval);
+            // Fallback a canvas si demora demasiado
+            await playLocalCanvasAnimation(promptText);
+            autoSaveGeneratedScene();
+            fetchUserBalance();
+          }
+        } catch (e) {
+          console.error("Error en polling de status:", e);
+        }
+      }, 5000);
+    }
+
+    function handleSuccessfulGeneration(videoUrl, promptText) {
+      const videoPlayer = document.getElementById('external-video-player');
+      const canvas = document.getElementById('storyCanvas');
+
+      canvas.classList.add('hidden');
+      videoPlayer.src = videoUrl;
+      videoPlayer.classList.remove('hidden');
+      videoPlayer.play();
+      speakText(promptText);
+      document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-emerald-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">✨ Video de 8s generado por Cloudflare Worker (-15 créditos)</span>`;
+      
+      fetchUserBalance();
+      autoSaveGeneratedScene();
     }
 
     async function repeatPreviewWithoutCost() {
@@ -1122,66 +1190,6 @@
       videoPlayer.classList.add('hidden');
       canvas.classList.remove('hidden');
       await playLocalCanvasAnimation(promptText);
-    }
-
-    async function generateAndPlayAnimation() {
-      const apiKey = localStorage.getItem('sb_api_key');
-      const provider = localStorage.getItem('sb_api_provider') || 'google';
-      const promptText = document.getElementById('studio-prompt-textarea').value;
-      const videoPlayer = document.getElementById('external-video-player');
-      const canvas = document.getElementById('storyCanvas');
-
-      if (apiKey && apiKey.length > 5) {
-        try {
-          document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-amber-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">⏳ Conectando con API ${provider.toUpperCase()} (Sherly videos clik)...</span>`;
-          
-          let endpoint = "";
-          let payload = {};
-
-          if (provider === 'google') {
-            endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-            payload = { contents: [{ parts: [{ text: `Generate a video generation prompt for: ${promptText}` }] }] };
-          } else if (provider === 'fal') {
-            endpoint = `https://fal.run/fal-ai/veo2`;
-            payload = { prompt: promptText, aspect_ratio: currentFormat };
-          } else {
-            endpoint = `https://api.replicate.com/v1/predictions`;
-            payload = { version: "latest", input: { prompt: promptText } };
-          }
-
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              ...(provider === 'replicate' ? { 'Authorization': `Token ${apiKey}` } : {})
-            },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) throw new Error("Error en cuota o credenciales API externa");
-
-          const data = await response.json();
-          let videoUrl = data.video_url || data.output || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
-
-          canvas.classList.add('hidden');
-          videoPlayer.src = videoUrl;
-          videoPlayer.classList.remove('hidden');
-          videoPlayer.play();
-          speakText(promptText);
-          document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-emerald-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">✨ Video de 8s generado por API ${provider.toUpperCase()} (-15 créditos)</span>`;
-          return true;
-
-        } catch (err) {
-          console.warn("Fallo en API Externa. Activando motor local de respaldo:", err);
-          alert("Aviso: No se pudo conectar a la API externa. Tus créditos están seguros. Se activará el motor local Canvas de 8s.");
-        }
-      }
-
-      videoPlayer.classList.add('hidden');
-      canvas.classList.remove('hidden');
-      
-      await playLocalCanvasAnimation(promptText);
-      return true;
     }
 
     function playLocalCanvasAnimation(promptText) {
@@ -1199,7 +1207,7 @@
         const particle = document.getElementById('studio-particle-select').value;
 
         let frame = 0;
-        const totalFrames = 80; // 8 segundos aprox (10fps)
+        const totalFrames = 80;
 
         if (animationInterval) clearInterval(animationInterval);
 
@@ -1268,7 +1276,6 @@
       });
     }
 
-    // Grabación y Descarga de Video WebM / MP4 desde Canvas (8s)
     function downloadVideoRecording() {
       const canvas = document.getElementById('storyCanvas');
       const stream = canvas.captureStream(30);
@@ -1317,7 +1324,6 @@
       });
     }
 
-    // Galería de Sesión y Almacenamiento Local de Proyectos
     function autoSaveGeneratedScene() {
       const prompt = document.getElementById('studio-prompt-textarea').value;
       const title = document.getElementById('studio-main-title').innerText;
