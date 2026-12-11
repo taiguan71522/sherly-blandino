@@ -345,7 +345,12 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           <div class="lg:col-span-2 space-y-2">
-            <label class="block text-xs font-bold text-slate-800">Texto del Guion / Prompt (Sherly videos clik):</label>
+            <div class="flex justify-between items-center">
+              <label class="block text-xs font-bold text-slate-800">Texto del Guion / Prompt (Sherly videos clik):</label>
+              <button onclick="openGuideModal()" class="px-3 py-1 bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-bold rounded-xl transition-all flex items-center space-x-1 shadow-sm">
+                <span>📖 Guía de Guion</span>
+              </button>
+            </div>
             <textarea id="studio-prompt-textarea" rows="4" oninput="onGuionOrParamChange()" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 transition-all shadow-inner font-medium"></textarea>
           </div>
 
@@ -529,6 +534,48 @@
     </div>
 
   </main>
+
+  <!-- MODAL GUÍA DE GUION (NUEVO) -->
+  <div id="guide-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="panel-bg w-full max-w-2xl rounded-3xl border border-sky-200 shadow-2xl p-6 sm:p-8 space-y-6 animate-fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center pb-4 border-b border-sky-100">
+        <div class="flex items-center space-x-2">
+          <span class="text-xl">📖</span>
+          <div>
+            <h3 class="text-lg font-black text-slate-900">Guía de Guion para Sherly videos clik</h3>
+            <p class="text-xs text-slate-600">Aprende a estructurar tus escenas para obtener resultados profesionales de 8 segundos.</p>
+          </div>
+        </div>
+        <button onclick="closeGuideModal()" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 hover:bg-rose-500 hover:text-white font-bold flex items-center justify-center transition-all">&times;</button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm text-slate-700">
+        <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 space-y-2">
+          <h4 class="font-extrabold text-sky-900 text-sm">1. La Regla de los 8 Segundos (1 Acción por Escena)</h4>
+          <p>Cada escena renderizada en Sherly videos clik dura exactamente <strong>8 segundos</strong>. Por lo tanto, tu guion debe centrarse en <strong>una sola acción principal, emoción o giro visual</strong> por escena (ej. una mirada bajo la lluvia, un hechizo de luz o un baile estelar). Evita saturar con demasiados eventos complejos en un solo bloque.</p>
+        </div>
+
+        <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 space-y-2">
+          <h4 class="font-extrabold text-sky-900 text-sm">2. Uso correcto de Comas y Puntos</h4>
+          <p>Utiliza <strong>comas (,)</strong> para separar pausas breves en la respiración de la voz neural y la animación. Usa <strong>puntos seguidos (.)</strong> para marcar transiciones clave. Una redacción fluida garantiza que la lectura en voz alta y los subtítulos sincronizados queden perfectos.</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-extrabold text-slate-900 text-sm">3. Ejemplo de Guion Perfecto (K-Drama / Romance)</h4>
+          <div class="bg-slate-900 text-sky-300 p-4 rounded-2xl font-mono text-xs leading-relaxed border border-slate-700">
+            "Bajo la suave lluvia de Seúl, sus miradas se cruzaron por última vez, mientras los pétalos de cerezo flotaban lentamente a su alrededor."
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center pt-4 border-t border-sky-100">
+        <button onclick="closeGuideModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-all">Cerrar</button>
+        <button onclick="copyExampleToStudio()" class="px-6 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-extrabold rounded-xl shadow-md hover:from-sky-600 transition-all flex items-center space-x-1.5">
+          <span>✨ Copiar Ejemplo al Cuadro de Texto</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL CONFIGURACIÓN API EXTERNA -->
   <div id="api-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
@@ -750,6 +797,22 @@
       document.getElementById('plans-modal').classList.add('hidden');
     }
 
+    // Funciones Modal Guía de Guion
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    function copyExampleToStudio() {
+      const exampleText = "Bajo la suave lluvia de Seúl, sus miradas se cruzaron por última vez, mientras los pétalos de cerezo flotaban lentamente a su alrededor.";
+      document.getElementById('studio-prompt-textarea').value = exampleText;
+      onGuionOrParamChange();
+      closeGuideModal();
+    }
+
     // 1. Selección única de plan activo (Reemplaza el plan anterior y actualiza créditos)
     function selectPlan(planKey, creditsAmount, planFullName) {
       localStorage.setItem('sb_active_plan', planKey);
@@ -770,7 +833,7 @@
       alert(`¡Has adquirido con éxito ${recargaName}! Se han sumado ${amountToAdd} créditos adicionales a tu cuenta de Sherly videos clik.`);
     }
 
-    // Actualizar interfaz visual del plan activo (Etiqueta ACTIVO aparece únicamente en el plan seleccionado y se oculta en los otros)
+    // Actualizar interfaz visual del plan activo (La etiqueta ACTIVO aparece solo en el plan actual y se oculta en los demás)
     function updateActivePlanUI() {
       const activePlan = localStorage.getItem('sb_active_plan') || 'Prueba';
       const planNamesMap = {
@@ -803,7 +866,7 @@
           } else {
             card.classList.remove('border-2', 'border-sky-500', 'bg-sky-50/50');
             badge.classList.add('hidden');
-            btn.disabled = false;
+            badge.disabled = false;
             if (key === 'Prueba') {
               btn.innerText = 'Elegir Prueba (+60)';
               btn.className = 'w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all';
