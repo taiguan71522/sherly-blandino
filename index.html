@@ -813,8 +813,20 @@
       closeGuideModal();
     }
 
-    // 1. Selección única de plan activo (Reemplaza el plan anterior y actualiza créditos)
+    // Selección de plan (permite subir/bajar libremente, pide confirmación y asigna los créditos base del plan sin acumularse infinitamente)
     function selectPlan(planKey, creditsAmount, planFullName) {
+      const currentActivePlan = localStorage.getItem('sb_active_plan') || 'Prueba';
+      
+      if (currentActivePlan === planKey) {
+        alert(`Ya te encuentras en el ${planFullName}.`);
+        return;
+      }
+
+      const confirmChange = confirm(`¿Estás seguro de cambiar tu plan activo a ${planFullName}? Esto actualizará tu saldo a ${creditsAmount} créditos.`);
+      if (!confirmChange) {
+        return;
+      }
+
       localStorage.setItem('sb_active_plan', planKey);
       localStorage.setItem('sb_credits', creditsAmount.toString());
       updateCreditsDisplay();
@@ -866,7 +878,7 @@
           } else {
             card.classList.remove('border-2', 'border-sky-500', 'bg-sky-50/50');
             badge.classList.add('hidden');
-            badge.disabled = false;
+            btn.disabled = false;
             if (key === 'Prueba') {
               btn.innerText = 'Elegir Prueba (+60)';
               btn.className = 'w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all';
@@ -1108,7 +1120,7 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // 3) Confirmación rápida antes de descontar los 15 créditos o llamar a la API
+    // Confirmación rápida antes de descontar los 15 créditos o llamar a la API
     async function runVideoGenerationFlow() {
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
       
@@ -1128,12 +1140,12 @@
         const success = await generateAndPlayAnimation();
 
         if (success === true) {
-          // 4) Descuento de 15 créditos al finalizar con éxito
+          // Descuento de 15 créditos al finalizar con éxito
           currentCredits -= 15;
           localStorage.setItem('sb_credits', currentCredits.toString());
           updateCreditsDisplay();
 
-          // 4) Guardar automáticamente la escena en Mis Proyectos (localStorage) y galería de sesión
+          // Guardar automáticamente la escena en Mis Proyectos (localStorage) y galería de sesión
           autoSaveGeneratedScene();
         } else {
           console.warn("Generación fallida o cancelada. Créditos protegidos en Sherly videos clik.");
@@ -1368,7 +1380,7 @@
       }, 8000);
     }
 
-    // 4) Guardado automático de escena generada en Mis Proyectos y Galería de Sesión
+    // Guardado automático de escena generada en Mis Proyectos y Galería de Sesión
     function autoSaveGeneratedScene() {
       const title = document.getElementById('studio-main-title').innerText;
       const prompt = document.getElementById('studio-prompt-textarea').value;
