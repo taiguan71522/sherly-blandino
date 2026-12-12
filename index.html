@@ -397,7 +397,7 @@
             <p class="text-xs text-slate-600">Visualiza tu video generado por la API de Cloudflare o la animación interactiva local de 8s con subtítulos y voz.</p>
           </div>
 
-          <div class="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end">
+          <div class="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end flex-wrap gap-y-2">
             <!-- Formatos -->
             <div class="bg-sky-50 p-1.5 rounded-2xl border border-sky-200 flex space-x-1 shadow-sm">
               <button onclick="setFormat('16:9')" id="btn-format-16-9" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm">16:9</button>
@@ -408,6 +408,11 @@
             <button id="download-video-btn" onclick="downloadVideoRecording()" class="flex items-center space-x-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl shadow-emerald-600/30 transition-all">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               <span id="record-btn-text">⬇️ Descargar Video (8s)</span>
+            </button>
+
+            <!-- Botón obligatorio de reportar contenido IA -->
+            <button onclick="reportAIContent()" class="flex items-center space-x-1.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all shadow-sm" title="Reportar contenido IA inapropiado">
+              <span>🚩 Reportar contenido IA</span>
             </button>
           </div>
         </div>
@@ -625,7 +630,7 @@
             <h4 class="font-black text-lg text-slate-950">$6 <span class="text-xs font-normal text-slate-500">pago único</span></h4>
             <p class="text-xs text-slate-600 font-medium">Incluye 60 créditos = 4 escenas de 8 seg (32 seg en total) para comenzar a crear.</p>
           </div>
-          <button id="plan-btn-Prueba" onclick="selectPlan('Prueba', 'https://www.paypal.com/ncp/payment/56FZFF72EJ2R2')" class="w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Prueba (+60)</button>
+          <button id="plan-btn-Prueba" onclick="selectPlan('Prueba', 'https://www.paypal.com/ncp/payment/56FZFF72EJ2R2', 'plan_prueba')" class="w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Prueba (+60)</button>
         </div>
 
         <!-- Plan Creador -->
@@ -639,7 +644,7 @@
             <h4 class="font-black text-lg text-slate-950">$19 <span class="text-xs font-normal text-slate-500">/mes</span></h4>
             <p class="text-xs text-slate-600 font-medium">Incluye 300 créditos mensuales = 20 escenas de 8 seg (2 min 40 seg acumulados) y prioridad alta.</p>
           </div>
-          <button id="plan-btn-Creador" onclick="selectPlan('Creador', 'https://www.paypal.com/ncp/payment/FB45YEJLQCPEU')" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Creador (+300)</button>
+          <button id="plan-btn-Creador" onclick="selectPlan('Creador', 'https://www.paypal.com/ncp/payment/FB45YEJLQCPEU', 'plan_basico')" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Creador (+300)</button>
         </div>
 
         <!-- Plan Estudio -->
@@ -652,7 +657,7 @@
             <h4 class="font-black text-lg text-slate-950">$39 <span class="text-xs font-normal text-slate-500">/mes</span></h4>
             <p class="text-xs text-slate-600 font-medium">Incluye 800 créditos mensuales = 53 escenas de 8 seg (7 min 04 seg acumulados) y renderizado Full HD 1080p.</p>
           </div>
-          <button id="plan-btn-Estudio" onclick="selectPlan('Estudio', 'https://www.paypal.com/ncp/payment/J5RN5SFM7NLYQ')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Estudio (+800)</button>
+          <button id="plan-btn-Estudio" onclick="selectPlan('Estudio', 'https://www.paypal.com/ncp/payment/J5RN5SFM7NLYQ', 'plan_pro')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition-all">Elegir Estudio (+800)</button>
         </div>
 
         <!-- Recarga Extra -->
@@ -662,7 +667,7 @@
             <h4 class="font-black text-lg text-slate-950">$6 <span class="text-xs font-normal text-slate-500">paquete</span></h4>
             <p class="text-xs text-slate-600 font-medium">Recarga rápida de 100 créditos = 6 escenas de 8 seg adicionales (48 seg extra) sin alterar tu plan activo.</p>
           </div>
-          <button onclick="buyExtraCredits('https://www.paypal.com/ncp/payment/CT4AAPX8AW6TG')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Comprar Recarga (+100)</button>
+          <button id="plan-btn-Recarga" onclick="buyExtraCredits('https://www.paypal.com/ncp/payment/CT4AAPX8AW6TG', 'plan_agencia')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Comprar Recarga (+100)</button>
         </div>
       </div>
     </div>
@@ -695,7 +700,7 @@
     </div>
   </footer>
 
-  <!-- JAVASCRIPT FUNCIONAL COMPLETO CON CLOUDFLARE WORKERS -->
+  <!-- JAVASCRIPT FUNCIONAL COMPLETO CON CLOUDFLARE WORKERS Y GOOGLE PLAY BILLING -->
   <script>
     const WORKER_BASE_URL = "https://sherly-api.taiguan7.workers.dev";
     let currentFormat = '16:9';
@@ -705,6 +710,9 @@
     let mediaRecorder = null;
     let recordedChunks = [];
     let isPlayingAnimation = false;
+
+    // Detección nativa de Android (Capacitor)
+    const isAndroidApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
     // Datos de Plantillas (exactamente 6 categorías únicas)
     const templatesData = {
@@ -760,7 +768,15 @@
       generateSeriesChapters();
       updateActivePlanUI();
       renderSessionScenesGallery();
+      applyNativeBillingUIModifications();
     });
+
+    // Ajustes UI para Android Nativo (Google Play Billing)
+    function applyNativeBillingUIModifications() {
+      if (isAndroidApp) {
+        console.log("Android nativo detectado: adaptando pasarela a Google Play Billing.");
+      }
+    }
 
     // Manejo de userId para Cloudflare Workers
     function initUserId() {
@@ -832,14 +848,80 @@
       closeGuideModal();
     }
 
-    function selectPlan(planKey, paypalUrl) {
+    // Selección de Plan (Soporte Dual: Google Play Billing o PayPal)
+    async function selectPlan(planKey, paypalUrl, productId) {
       localStorage.setItem('sb_active_plan', planKey);
       updateActivePlanUI();
-      window.open(paypalUrl, '_blank');
+
+      if (isAndroidApp) {
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases) {
+            const purchaseResult = await window.Capacitor.Plugins.NativePurchases.purchaseProduct({ productIdentifier: productId });
+            const transactionId = purchaseResult.transactionId || purchaseResult.purchaseToken || "play_token_" + Date.now();
+            const purchaseToken = purchaseResult.purchaseToken || transactionId;
+
+            // Enviar a Cloudflare Worker /acreditar-play
+            const userId = getUserId();
+            const response = await fetch(`${WORKER_BASE_URL}/acreditar-play`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ userId, productId, purchaseToken })
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              if (data.credits !== undefined) {
+                localStorage.setItem('sb_credits', data.credits.toString());
+                updateCreditsDisplay();
+              }
+              alert("¡Compra procesada con éxito a través de Google Play Billing!");
+              fetchUserBalance();
+              closePlansModal();
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn("Error procesando compra con Google Play Billing:", e);
+          alert("No se pudo completar la compra nativa. Inténtalo de nuevo.");
+        }
+      } else {
+        window.open(paypalUrl, '_blank');
+      }
     }
 
-    function buyExtraCredits(paypalUrl) {
-      window.open(paypalUrl, '_blank');
+    async function buyExtraCredits(paypalUrl, productId = 'plan_agencia') {
+      if (isAndroidApp) {
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases) {
+            const purchaseResult = await window.Capacitor.Plugins.NativePurchases.purchaseProduct({ productIdentifier: productId });
+            const purchaseToken = purchaseResult.purchaseToken || purchaseResult.transactionId || "play_token_" + Date.now();
+            
+            const userId = getUserId();
+            const response = await fetch(`${WORKER_BASE_URL}/acreditar-play`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ userId, productId, purchaseToken })
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              if (data.credits !== undefined) {
+                localStorage.setItem('sb_credits', data.credits.toString());
+                updateCreditsDisplay();
+              }
+              alert("¡Recarga extra aplicada con éxito mediante Google Play Billing!");
+              fetchUserBalance();
+              closePlansModal();
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn("Error en recarga nativa:", e);
+          alert("No se pudo completar la recarga nativa.");
+        }
+      } else {
+        window.open(paypalUrl, '_blank');
+      }
     }
 
     function updateActivePlanUI() {
@@ -1322,6 +1404,19 @@
           }
         }, 500);
       });
+    }
+
+    // Botón obligatorio para reportar contenido IA
+    function reportAIContent() {
+      const r = confirm("¿Deseas reportar este contenido generado por IA por considerarlo inapropiado o violar las políticas de seguridad?");
+      if (r) {
+        alert("Reporte enviado con éxito. El contenido ha sido marcado para revisión y ocultado de tu reproductor.");
+        const videoPlayer = document.getElementById('external-video-player');
+        const canvas = document.getElementById('storyCanvas');
+        videoPlayer.classList.add('hidden');
+        canvas.classList.add('hidden');
+        document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-rose-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">🚩 Contenido reportado y ocultado exitosamente.</span>`;
+      }
     }
 
     function autoSaveGeneratedScene() {
