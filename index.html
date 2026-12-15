@@ -529,10 +529,14 @@
         <div class="space-y-2">
           <label class="block text-xs font-bold text-slate-800">Pega tu historia completa aquí para dividirla en capítulos:</label>
           <textarea id="series-story-input" rows="4" oninput="splitStoryIntoSeriesChapters()" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 font-medium" placeholder="Escribe o pega tu historia larga aquí..."></textarea>
+          <!-- Desglose dinámico para Series -->
+          <div id="series-credits-warning" class="text-[11px] text-purple-700 font-semibold bg-purple-50 px-3 py-2 rounded-xl border border-purple-200">
+            Con tus créditos actuales puedes generar hasta 2 episodio(s) de 8s.
+          </div>
         </div>
         <div class="flex justify-end">
-          <button onclick="splitStoryIntoSeriesChapters()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-lg transition-all flex items-center space-x-2">
-            <span>✨ Dividir Historia en Capítulos</span>
+          <button onclick="playAllSeriesChapters()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-lg transition-all flex items-center space-x-2">
+            <span>▶ Reproducir Serie Completa</span>
           </button>
         </div>
       </div>
@@ -541,10 +545,6 @@
       <div class="space-y-4">
         <div class="flex justify-between items-center px-2">
           <h3 class="text-base sm:text-lg font-black text-slate-900">Capítulos de la Serie — Sherly videos clik</h3>
-          <button onclick="playAllSeriesChapters()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-2xl shadow-md transition-all flex items-center space-x-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
-            <span>▶ Reproducir Serie Completa</span>
-          </button>
         </div>
 
         <div id="series-chapters-container" class="space-y-4">
@@ -876,11 +876,15 @@
         const credits = data.credits !== undefined ? data.credits : (data.balance !== undefined ? data.balance : 60);
         localStorage.setItem('sb_credits', credits.toString());
         updateCreditsDisplay();
+        onGuionOrParamChange();
+        splitStoryIntoSeriesChapters();
       } catch (err) {
         console.warn("No se pudo conectar al balance del Worker, usando caché local:", err);
         const cached = localStorage.getItem('sb_credits') || '60';
         const badge = document.getElementById('credits-badge-count');
         if (badge) badge.innerText = cached;
+        onGuionOrParamChange();
+        splitStoryIntoSeriesChapters();
       }
     }
 
@@ -1172,7 +1176,6 @@
       if (!text || !text.trim()) return [];
       const cleaned = text.trim();
       
-      // Intentar dividir por oraciones mediante puntuación (. ! ?)
       let sentences = cleaned.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g);
       if (!sentences) sentences = [cleaned];
 
@@ -1181,7 +1184,6 @@
 
       for (let s of sentences) {
         s = s.trim();
-        // Si la oración individual excede los 140 caracteres, la fragmentamos por palabras o comas
         if (s.length > 140) {
           if (currentChunk) {
             scenes.push(currentChunk);
@@ -1215,17 +1217,19 @@
       drawStaticCanvasScene();
       const promptText = document.getElementById('studio-prompt-textarea').value;
       const scenes = splitScriptIntoScenes(promptText);
-      const sceneCount = Math.max(1, scenes.length);
-      const totalCredits = sceneCount * 30;
+      const totalScenes = scenes.length;
+      
+      const creditsCurrent = parseInt(localStorage.getItem('sb_credits') || '60');
+      const possibleEpisodes = Math.floor(creditsCurrent / 30);
 
       const breakdownEl = document.getElementById('script-scenes-breakdown');
       if (breakdownEl) {
-        breakdownEl.innerText = `Desglose: ${sceneCount} escena${sceneCount > 1 ? 's' : ''} (${sceneCount * 8}s) • Costo: ${totalCredits} créditos`;
+        breakdownEl.innerText = `Con tus ${creditsCurrent} créditos actuales puedes generar hasta ${possibleEpisodes} episodio(s) de 8s (Total requerido: ${totalScenes * 30} créditos).`;
       }
 
       const btnTextEl = document.getElementById('studio-generate-btn-text');
       if (btnTextEl) {
-        btnTextEl.innerText = `🎬 Generar Historia (${sceneCount} escena${sceneCount > 1 ? 's' : ''} × 8s = ${totalCredits} créditos)`;
+        btnTextEl.innerText = `🎬 Generar Historia (${totalScenes} escena${totalScenes > 1 ? 's' : ''} × 8s = ${totalScenes * 30} créditos)`;
       }
     }
 
@@ -1313,29 +1317,42 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // FLUJO DE GENERACIÓN MULTI-ESCENA EN CADENA EN ESTUDIO PRO
+    // FLUJO DE GENERACIÓN MULTI-ESCENA EN CADENA EN ESTUDIO PRO CON ALCANCE POR CRÉDITOS
     async function runVideoGenerationFlow() {
       const userId = getUserId();
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
       const promptText = document.getElementById('studio-prompt-textarea').value;
       const scenes = splitScriptIntoScenes(promptText);
-      const totalCreditsNeeded = scenes.length * 30;
+      const totalScenes = scenes.length;
 
-      if (currentCredits < totalCreditsNeeded) {
-        alert(`No tienes suficientes créditos. Se requieren ${totalCreditsNeeded} créditos (${scenes.length} escenas de 8s). Por favor recarga en la sección de Planes de Sherly videos clik.`);
+      // 1. Cálculo de episodios permitidos antes de cargar
+      const possibleEpisodes = Math.floor(currentCredits / 30);
+
+      // 2. Si episodios_posibles === 0 (menos de 30 créditos)
+      if (possibleEpisodes === 0) {
+        alert("⚠️ No tienes créditos suficientes (necesitas 30 créditos para crear 1 episodio).");
         openPlansModal();
         return;
       }
 
-      const confirmGeneration = confirm(`¿Generar ${scenes.length} escena(s) en cadena por ${totalCreditsNeeded} créditos mediante Cloudflare Worker? (Sherly videos clik)`);
-      if (!confirmGeneration) return;
+      let scenesToProcess = scenes;
+
+      // 3. Si tiene créditos para algunos pero menos que el total
+      if (possibleEpisodes < totalScenes) {
+        alert(`ℹ️ Tienes ${currentCredits} créditos: solo se generarán ${possibleEpisodes} episodio(s) de ${totalScenes}.`);
+        scenesToProcess = scenes.slice(0, possibleEpisodes);
+      } else {
+        const confirmGeneration = confirm(`¿Generar ${scenesToProcess.length} escena(s) en cadena por ${scenesToProcess.length * 30} créditos mediante Cloudflare Worker? (Sherly videos clik)`);
+        if (!confirmGeneration) return;
+      }
 
       const subtitleOverlay = document.getElementById('subtitle-overlay');
       let videoUrls = [];
 
-      for (let i = 0; i < scenes.length; i++) {
-        let sceneText = scenes[i];
-        subtitleOverlay.innerHTML = `<span class="bg-black/85 text-amber-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">⏳ Renderizando escena ${i + 1} de ${scenes.length}...</span>`;
+      // 4. Procesar estrictamente la cantidad permitida y detenerse limpiamente
+      for (let i = 0; i < scenesToProcess.length; i++) {
+        let sceneText = scenesToProcess[i];
+        subtitleOverlay.innerHTML = `<span class="bg-black/85 text-amber-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">⏳ Renderizando escena ${i + 1} de ${scenesToProcess.length}...</span>`;
 
         try {
           const response = await fetch(`${WORKER_BASE_URL}/generate`, {
@@ -1358,7 +1375,7 @@
             throw new Error("No se recibió requestId del Worker");
           }
 
-          let sceneUrl = await pollSingleWorkerScene(userId, requestId, i + 1, scenes.length);
+          let sceneUrl = await pollSingleWorkerScene(userId, requestId, i + 1, scenesToProcess.length);
           if (sceneUrl) videoUrls.push(sceneUrl);
 
         } catch (err) {
@@ -1372,7 +1389,7 @@
       if (videoUrls.length > 0) {
         handleSuccessfulGeneration(videoUrls[0], promptText);
       } else {
-        await playLocalCanvasAnimation(promptText);
+        await playLocalCanvasAnimation(scenesToProcess[0]);
         autoSaveGeneratedScene();
       }
     }
@@ -1649,15 +1666,13 @@
       }
     }
 
-    // DIVISIÓN POR PÁRRAFOS O BLOQUES DE ~300 CARACTERES (EXACTO REQUISITO 2)
+    // DIVISIÓN POR PÁRRAFOS O BLOQUES DE ~300 CARACTERES
     function splitStoryIntoSeriesParagraphs(text) {
       if (!text || !text.trim()) return [];
       const cleaned = text.trim();
       
-      // Dividir principalmente por saltos de línea (\n\n o \n)
       let paragraphs = cleaned.split(/\n+/).map(p => p.trim()).filter(p => p.length > 0);
       
-      // Si el usuario pegó un solo bloque gigante sin saltos de línea, dividir cada ~300 caracteres
       if (paragraphs.length <= 1 && cleaned.length > 300) {
         paragraphs = [];
         let index = 0;
@@ -1670,14 +1685,22 @@
       return paragraphs.length > 0 ? paragraphs : [cleaned];
     }
 
-    // Capítulos independientes dentro de Series / Capítulos con división exacta por párrafos
+    // Capítulos independientes dentro de Series / Capítulos con indicador y alcance por créditos
     function splitStoryIntoSeriesChapters() {
       const inputEl = document.getElementById('series-story-input');
       const text = inputEl ? inputEl.value : "";
       const container = document.getElementById('series-chapters-container');
+      const warningEl = document.getElementById('series-credits-warning');
       if (!container) return;
 
       const scenes = splitStoryIntoSeriesParagraphs(text);
+      const creditsCurrent = parseInt(localStorage.getItem('sb_credits') || '60');
+      const possibleEpisodes = Math.floor(creditsCurrent / 30);
+
+      if (warningEl) {
+        warningEl.innerText = `Con tus ${creditsCurrent} créditos actuales puedes generar hasta ${possibleEpisodes} episodio(s) de 8s (Total de capítulos detectados: ${scenes.length}).`;
+      }
+
       let html = '';
 
       if (scenes.length === 0 || (scenes.length === 1 && !scenes[0].trim())) {
@@ -1712,13 +1735,14 @@
       container.innerHTML = html;
     }
 
-    // CONEXIÓN EXACTA IGUAL QUE ESTUDIO PRO (REQUISITO 1)
+    // CONEXIÓN EN SERIES CON ALCANCE POR CRÉDITOS Y VALIDACIÓN ESTRICTA
     async function generateSingleSeriesChapter(index, promptText) {
       const userId = getUserId();
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
 
+      // 1. Detección estricta si créditos < 30
       if (currentCredits < 30) {
-        alert("No tienes suficientes créditos (se requieren 30 créditos). Por favor recarga en la sección de Planes de Sherly videos clik.");
+        alert("⚠️ No tienes créditos suficientes (necesitas 30 créditos para crear 1 episodio).");
         openPlansModal();
         return;
       }
@@ -1813,6 +1837,7 @@
       fetchUserBalance();
     }
 
+    // REPRODUCCIÓN Y GENERACIÓN SECUENCIAL CON ALCANCE POR CRÉDITOS EN SERIES
     async function playAllSeriesChapters() {
       const inputEl = document.getElementById('series-story-input');
       const text = inputEl ? inputEl.value : "";
@@ -1823,8 +1848,28 @@
         return;
       }
 
-      alert(`Iniciando reproducción y generación secuencial de ${scenes.length} capítulos de la serie con Sherly videos clik.`);
-      for (let i = 0; i < scenes.length; i++) {
+      const currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
+      const possibleEpisodes = Math.floor(currentCredits / 30);
+
+      // 2. Si episodios_posibles === 0 (menos de 30 créditos)
+      if (possibleEpisodes === 0) {
+        alert("⚠️ No tienes créditos suficientes (necesitas 30 créditos para crear 1 episodio).");
+        openPlansModal();
+        return;
+      }
+
+      let episodesToRun = scenes.length;
+
+      // 3. Si tiene créditos para algunos pero menos que el total, limita y detiene limpiamente
+      if (possibleEpisodes < scenes.length) {
+        alert(`ℹ️ Tienes ${currentCredits} créditos: solo se generarán ${possibleEpisodes} episodio(s) de ${scenes.length}.`);
+        episodesToRun = possibleEpisodes;
+      } else {
+        alert(`Iniciando reproducción y generación secuencial de ${episodesToRun} capítulos de la serie con Sherly videos clik.`);
+      }
+
+      // 4. Procesar estrictamente la cantidad permitida y detenerse limpiamente al terminar
+      for (let i = 0; i < episodesToRun; i++) {
         await generateSingleSeriesChapter(i, scenes[i]);
       }
     }
