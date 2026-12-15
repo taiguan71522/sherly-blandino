@@ -340,7 +340,30 @@
       <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-lg space-y-6">
         <div class="space-y-1">
           <h3 class="text-base sm:text-lg font-black text-slate-900">Guion y Parámetros del Video — Sherly videos clik</h3>
-          <p class="text-xs text-slate-600">Al modificar el guion, el color o el efecto, la vista previa se actualiza automáticamente. Se divide automáticamente en bloques de 8s (15 créditos por escena).</p>
+          <p class="text-xs text-slate-600">Al modificar el guion, el color o el efecto, la vista previa se actualiza automáticamente. Se divide automáticamente en bloques de 8s (30 créditos por escena).</p>
+        </div>
+
+        <!-- 4 Plantillas Rápidas de 1 Clic -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-sky-800">⚡ Plantillas Rápidas de 1 Clic (Carga instantánea):</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button onclick="applyQuickTemplate('kdrama')" class="p-3 bg-sky-50 hover:bg-sky-100 border border-sky-200 hover:border-sky-400 rounded-2xl text-left transition-all shadow-sm space-y-1">
+              <div class="text-xs font-black text-slate-900">🌸 Mini-Serie Coreana</div>
+              <p class="text-[10px] text-slate-600 line-clamp-1">Romance dramático bajo la lluvia en 4K</p>
+            </button>
+            <button onclick="applyQuickTemplate('kids')" class="p-3 bg-sky-50 hover:bg-sky-100 border border-sky-200 hover:border-sky-400 rounded-2xl text-left transition-all shadow-sm space-y-1">
+              <div class="text-xs font-black text-slate-900">🦁 Animales que Hablan</div>
+              <p class="text-[10px] text-slate-600 line-clamp-1">Cuento 3D Pixar de un cachorro y conejito</p>
+            </button>
+            <button onclick="applyQuickTemplate('abc')" class="p-3 bg-sky-50 hover:bg-sky-100 border border-sky-200 hover:border-sky-400 rounded-2xl text-left transition-all shadow-sm space-y-1">
+              <div class="text-xs font-black text-slate-900">🔤 Letras Educativas</div>
+              <p class="text-[10px] text-slate-600 line-clamp-1">Abecedario animado cantando en 3D</p>
+            </button>
+            <button onclick="applyQuickTemplate('action')" class="p-3 bg-sky-50 hover:bg-sky-100 border border-sky-200 hover:border-sky-400 rounded-2xl text-left transition-all shadow-sm space-y-1">
+              <div class="text-xs font-black text-slate-900">🎬 Acción y Suspenso</div>
+              <p class="text-[10px] text-slate-600 line-clamp-1">Persecución nocturna y tensión cinematográfica</p>
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -354,7 +377,7 @@
             <textarea id="studio-prompt-textarea" rows="4" oninput="onGuionOrParamChange()" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 transition-all shadow-inner font-medium"></textarea>
             <!-- Desglose automático de escenas -->
             <div id="script-scenes-breakdown" class="text-[11px] text-sky-700 font-semibold bg-sky-50 px-3 py-2 rounded-xl border border-sky-200">
-              Desglose: 1 escena (8s) • Costo: 15 créditos
+              Desglose: 1 escena (8s) • Costo: 30 créditos
             </div>
           </div>
 
@@ -386,7 +409,7 @@
           <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
             <button id="studio-generate-btn" onclick="runVideoGenerationFlow()" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-xl shadow-sky-500/30 transition-all flex items-center justify-center space-x-2 shrink-0">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              <span id="studio-generate-btn-text">🎬 Generar Historia (1 escena × 8s = 15 créditos)</span>
+              <span id="studio-generate-btn-text">🎬 Generar Historia (1 escena × 8s = 30 créditos)</span>
             </button>
           </div>
         </div>
@@ -451,7 +474,7 @@
           </div>
         </div>
 
-        <!-- Botones de Acción Posterior y Galería de Sesión -->
+        <!-- Botones de Acción Posterior -->
         <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-sky-100">
           <div class="flex items-center space-x-2">
             <button onclick="repeatPreviewWithoutCost()" class="px-4 py-2.5 bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs rounded-xl shadow-sm transition-all flex items-center space-x-1.5">
@@ -461,15 +484,7 @@
               ← Volver a Capítulos
             </button>
           </div>
-          <span class="text-xs text-slate-500 font-semibold">Escenas guardadas en sesión actual</span>
-        </div>
-
-        <!-- Galería Horizontal de Escenas Listas en esta Sesión -->
-        <div class="space-y-3 pt-2">
-          <h4 class="font-black text-sm text-slate-900">Escenas Listas en esta Sesión — Sherly videos clik</h4>
-          <div id="session-scenes-gallery" class="flex overflow-x-auto space-x-3 pb-3 scrollbar-thin">
-            <!-- Se llena con JS -->
-          </div>
+          <span class="text-xs text-slate-500 font-semibold">Creado con Sherly videos clik Studio</span>
         </div>
 
       </div>
@@ -488,9 +503,32 @@
 
       <!-- Configuración de la Serie -->
       <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-lg space-y-4">
+        <!-- 4 Plantillas Rápidas de 1 Clic para Series -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-purple-800">⚡ Plantillas Rápidas de 1 Clic para Series (Carga instantánea):</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button onclick="applyQuickTemplateSeries('kdrama')" class="p-3 bg-purple-50 hover:bg-purple-100 border border-purple-200 hover:border-purple-400 rounded-2xl text-left transition-all shadow-sm space-y-1">
+              <div class="text-xs font-black text-slate-900">🌸 Mini-Serie Coreana</div>
+              <p class="text-[10px] text-slate-600 line-clamp-1">Romance dramático bajo la lluvia</p>
+            </button>
+            <button onclick="applyQuickTemplateSeries('kids')" class="p-3 bg-purple-50 hover:bg-purple-100 border border-purple-200 hover:border-purple-400 rounded-2xl text-left transition-all shadow-sm space-y-1">
+              <div class="text-xs font-black text-slate-900">🦁 Animales que Hablan</div>
+              <p class="text-[10px] text-slate-600 line-clamp-1">Cuento 3D Pixar en el bosque</p>
+            </button>
+            <button onclick="applyQuickTemplateSeries('abc')" class="p-3 bg-purple-50 hover:bg-purple-100 border border-purple-200 hover:border-purple-400 rounded-2xl text-left transition-all shadow-sm space-y-1">
+              <div class="text-xs font-black text-slate-900">🔤 Letras Educativas</div>
+              <p class="text-[10px] text-slate-600 line-clamp-1">Abecedario animado cantando</p>
+            </button>
+            <button onclick="applyQuickTemplateSeries('action')" class="p-3 bg-purple-50 hover:bg-purple-100 border border-purple-200 hover:border-purple-400 rounded-2xl text-left transition-all shadow-sm space-y-1">
+              <div class="text-xs font-black text-slate-900">🎬 Acción y Suspenso</div>
+              <p class="text-[10px] text-slate-600 line-clamp-1">Tensión cinematográfica nocturna</p>
+            </button>
+          </div>
+        </div>
+
         <div class="space-y-2">
           <label class="block text-xs font-bold text-slate-800">Pega tu historia completa aquí para dividirla en capítulos:</label>
-          <textarea id="series-story-input" rows="4" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 font-medium" placeholder="Escribe o pega tu historia larga aquí..."></textarea>
+          <textarea id="series-story-input" rows="4" oninput="splitStoryIntoSeriesChapters()" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 font-medium" placeholder="Escribe o pega tu historia larga aquí..."></textarea>
         </div>
         <div class="flex justify-end">
           <button onclick="splitStoryIntoSeriesChapters()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-lg transition-all flex items-center space-x-2">
@@ -622,7 +660,7 @@
               <span id="plan-badge-Prueba" class="text-[10px] font-bold text-slate-400 hidden">ACTIVO</span>
             </div>
             <h4 class="font-black text-lg text-slate-950">$6 <span class="text-xs font-normal text-slate-500">pago único</span></h4>
-            <p class="text-xs text-slate-600 font-medium">Incluye 60 créditos = 4 escenas de 8 seg (32 seg en total) para comenzar a crear.</p>
+            <p class="text-xs text-slate-600 font-medium">Incluye 60 créditos = 2 escenas de 8 seg (16 seg en total) para comenzar a crear.</p>
           </div>
           <button id="plan-btn-Prueba" onclick="selectPlan('Prueba', 'https://www.paypal.com/ncp/payment/56FZFF72EJ2R2', 'plan_prueba')" class="w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Comprar Prueba (+60)</button>
         </div>
@@ -636,7 +674,7 @@
               <span id="plan-badge-Creador" class="text-[10px] font-bold text-slate-400 hidden">ACTIVO</span>
             </div>
             <h4 class="font-black text-lg text-slate-950">$19 <span class="text-xs font-normal text-slate-500">pago único</span></h4>
-            <p class="text-xs text-slate-600 font-medium">Incluye 300 créditos = 20 escenas de 8 seg (2 min 40 seg acumulados) y prioridad alta.</p>
+            <p class="text-xs text-slate-600 font-medium">Incluye 300 créditos = 10 escenas de 8 seg (1 min 20 seg acumulados) y prioridad alta.</p>
           </div>
           <button id="plan-btn-Creador" onclick="selectPlan('Creador', 'https://www.paypal.com/ncp/payment/FB45YEJLQCPEU', 'plan_creador')" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md transition-all">Comprar Creador (+300)</button>
         </div>
@@ -649,7 +687,7 @@
               <span id="plan-badge-Estudio" class="text-[10px] font-bold text-slate-400 hidden">ACTIVO</span>
             </div>
             <h4 class="font-black text-lg text-slate-950">$39 <span class="text-xs font-normal text-slate-500">pago único</span></h4>
-            <p class="text-xs text-slate-600 font-medium">Incluye 800 créditos = 53 escenas de 8 seg (7 min 04 seg acumulados) y renderizado Full HD 1080p.</p>
+            <p class="text-xs text-slate-600 font-medium">Incluye 800 créditos = 26 escenas de 8 seg (3 min 28 seg acumulados) y renderizado Full HD 1080p.</p>
           </div>
           <button id="plan-btn-Estudio" onclick="selectPlan('Estudio', 'https://www.paypal.com/ncp/payment/J5RN5SFM7NLYQ', 'plan_estudio')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition-all">Comprar Estudio (+800)</button>
         </div>
@@ -659,7 +697,7 @@
           <div class="space-y-2">
             <span class="bg-amber-100 text-amber-700 font-extrabold text-[10px] px-2.5 py-1 rounded-full">Recarga Extra</span>
             <h4 class="font-black text-lg text-slate-950">$6 <span class="text-xs font-normal text-slate-500">pago único</span></h4>
-            <p class="text-xs text-slate-600 font-medium">Recarga rápida de 100 créditos = 6 escenas de 8 seg adicionales (48 seg extra) sin alterar tu plan activo.</p>
+            <p class="text-xs text-slate-600 font-medium">Recarga rápida de 100 créditos = 3 escenas de 8 seg adicionales (24 seg extra) sin alterar tu plan activo.</p>
           </div>
           <button id="plan-btn-Recarga" onclick="buyExtraCredits('https://www.paypal.com/ncp/payment/CT4AAPX8AW6TG', 'recarga_extra')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Comprar Recarga (+100)</button>
         </div>
@@ -753,6 +791,20 @@
         prompt: "¡El secreto definitivo que los creadores de contenido viral no quieren que sepas hoy!",
         charColor: "#ec4899",
         particle: "🌸"
+      },
+      abc: {
+        title: "🔤 Letras Animadas Educativas",
+        desc: "Letras coloridas en 3D con ojos y sonrisa saltando, bailando y cantando en español para enseñar el abecedario.",
+        prompt: "La letra A saltó alegremente diciendo su sonido A a, mientras los niños cantaban felices el abecedario mágico.",
+        charColor: "#3b82f6",
+        particle: "⭐"
+      },
+      action: {
+        title: "🎬 Acción y Suspenso Cinematográfico",
+        desc: "Escena cinematográfica nocturna con persecución, tensión y diálogo rápido en español.",
+        prompt: "Las sirenas sonaban en la distancia mientras el agente cruzaba la azotea bajo la intensa luz de los reflectores.",
+        charColor: "#0f172a",
+        particle: "⚡"
       }
     };
 
@@ -763,7 +815,6 @@
       drawStaticCanvasScene();
       splitStoryIntoSeriesChapters();
       updateActivePlanUI();
-      renderSessionScenesGallery();
       applyNativeBillingUIModifications();
       onGuionOrParamChange();
     });
@@ -775,7 +826,7 @@
       }
     }
 
-    // Manejo de userId único seguro (Evita usar "admin" por defecto)
+    // Manejo de userId único seguro
     function initUserId() {
       if (!localStorage.getItem('sherly_uid')) {
         const uniqueId = 'user_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
@@ -1036,6 +1087,7 @@
         vSeries.classList.remove('hidden');
         if (document.getElementById('nav-tab-series')) document.getElementById('nav-tab-series').className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
         if (document.getElementById('mob-tab-series')) document.getElementById('mob-tab-series').className = "flex flex-col items-center text-sky-600 text-[10px] font-extrabold p-1";
+        splitStoryIntoSeriesChapters();
       } else if (tab === 'projects') {
         vProjects.classList.remove('hidden');
         if (document.getElementById('nav-tab-projects')) document.getElementById('nav-tab-projects').className = "px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white transition-all shadow-sm";
@@ -1072,6 +1124,22 @@
       onGuionOrParamChange();
     }
 
+    // Cambio rápido desde los 4 botones en Estudio Pro
+    function applyQuickTemplate(key) {
+      openStudioWithTemplate(key);
+    }
+
+    // Cambio rápido desde los 4 botones en Series
+    function applyQuickTemplateSeries(key) {
+      const tmpl = templatesData[key];
+      if (!tmpl) return;
+      const seriesInput = document.getElementById('series-story-input');
+      if (seriesInput) {
+        seriesInput.value = tmpl.prompt + " Capítulo dos: La aventura continúa con nuevos giros emocionantes en español. Capítulo tres: El desenlace triunfal de nuestra historia épica.";
+        splitStoryIntoSeriesChapters();
+      }
+    }
+
     function setFormat(format) {
       currentFormat = format;
       const btn16 = document.getElementById('btn-format-16-9');
@@ -1099,24 +1167,48 @@
       }
     }
 
-    // División automática cada 8 segundos en Estudio Pro
+    // División automática inteligente de historias corridas (cada ~140 caracteres o por oraciones)
     function splitScriptIntoScenes(text) {
       if (!text || !text.trim()) return [];
       const cleaned = text.trim();
-      const sentences = cleaned.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [cleaned];
+      
+      // Intentar dividir por oraciones mediante puntuación (. ! ?)
+      let sentences = cleaned.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g);
+      if (!sentences) sentences = [cleaned];
+
       let scenes = [];
       let currentChunk = "";
 
       for (let s of sentences) {
-        if ((currentChunk + " " + s).trim().length <= 180) {
-          currentChunk = (currentChunk + " " + s).trim();
+        s = s.trim();
+        // Si la oración individual excede los 140 caracteres, la fragmentamos por palabras o comas
+        if (s.length > 140) {
+          if (currentChunk) {
+            scenes.push(currentChunk);
+            currentChunk = "";
+          }
+          let words = s.split(/\s+/);
+          let subChunk = "";
+          for (let w of words) {
+            if ((subChunk + " " + w).trim().length <= 140) {
+              subChunk = (subChunk + " " + w).trim();
+            } else {
+              if (subChunk) scenes.push(subChunk);
+              subChunk = w;
+            }
+          }
+          if (subChunk) scenes.push(subChunk);
         } else {
-          if (currentChunk) scenes.push(currentChunk);
-          currentChunk = s.trim();
+          if ((currentChunk + " " + s).trim().length <= 140) {
+            currentChunk = (currentChunk + " " + s).trim();
+          } else {
+            if (currentChunk) scenes.push(currentChunk);
+            currentChunk = s;
+          }
         }
       }
       if (currentChunk) scenes.push(currentChunk);
-      return scenes;
+      return scenes.length > 0 ? scenes : [cleaned];
     }
 
     function onGuionOrParamChange() {
@@ -1124,7 +1216,7 @@
       const promptText = document.getElementById('studio-prompt-textarea').value;
       const scenes = splitScriptIntoScenes(promptText);
       const sceneCount = Math.max(1, scenes.length);
-      const totalCredits = sceneCount * 15;
+      const totalCredits = sceneCount * 30;
 
       const breakdownEl = document.getElementById('script-scenes-breakdown');
       if (breakdownEl) {
@@ -1227,7 +1319,7 @@
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
       const promptText = document.getElementById('studio-prompt-textarea').value;
       const scenes = splitScriptIntoScenes(promptText);
-      const totalCreditsNeeded = scenes.length * 15;
+      const totalCreditsNeeded = scenes.length * 30;
 
       if (currentCredits < totalCreditsNeeded) {
         alert(`No tienes suficientes créditos. Se requieren ${totalCreditsNeeded} créditos (${scenes.length} escenas de 8s). Por favor recarga en la sección de Planes de Sherly videos clik.`);
@@ -1266,7 +1358,6 @@
             throw new Error("No se recibió requestId del Worker");
           }
 
-          // Polling para esta escena
           let sceneUrl = await pollSingleWorkerScene(userId, requestId, i + 1, scenes.length);
           if (sceneUrl) videoUrls.push(sceneUrl);
 
@@ -1330,12 +1421,10 @@
       const downloadBtn = document.getElementById('download-video-btn');
       const speechBubble = document.getElementById('speech-bubble');
 
-      // Ocultar caja flotante de subtítulos sobre el video para no tapar el rostro del personaje
       if (speechBubble) {
         speechBubble.style.display = 'none';
       }
 
-      // Detener y desactivar la voz robótica del navegador cuando se carga un video real
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -1344,10 +1433,9 @@
       videoPlayer.src = videoUrl;
       videoPlayer.classList.remove('hidden');
       
-      // Asegurarse de que el video tenga el sonido encendido (no silenciado)
       videoPlayer.muted = false;
       videoPlayer.play().catch(e => {
-        console.warn("Autoplay bloqueado por el navegador, el usuario debe interactuar con el reproductor:", e);
+        console.warn("Autoplay bloqueado por el navegador:", e);
       });
 
       if (downloadBtn) {
@@ -1355,7 +1443,7 @@
         downloadBtn.classList.remove('hidden');
       }
 
-      document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-emerald-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">✨ Video generado por Cloudflare Worker (-15 créditos)</span>`;
+      document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-emerald-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">✨ Video generado por Cloudflare Worker (-30 créditos)</span>`;
       
       fetchUserBalance();
       autoSaveGeneratedScene();
@@ -1485,7 +1573,7 @@
         const canvas = document.getElementById('storyCanvas');
         videoPlayer.classList.add('hidden');
         canvas.classList.add('hidden');
-        document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-rose-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">🚩 Contenido reportado y ocultado exitosamente.</span>`;
+        document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-rose-400 text-xs sm:text-sm font-black px-5 sm:px-2 rounded-2xl">🚩 Contenido reportado y ocultado exitosamente.</span>`;
       }
     }
 
@@ -1504,31 +1592,11 @@
 
       projects.unshift(newProj);
       localStorage.setItem('sb_saved_projects', JSON.stringify(projects));
-      renderSessionScenesGallery();
     }
 
     function saveProjectToLocalStorage() {
       autoSaveGeneratedScene();
       alert("¡Proyecto guardado con éxito en 'Mis Proyectos' de Sherly videos clik!");
-    }
-
-    function renderSessionScenesGallery() {
-      const container = document.getElementById('session-scenes-gallery');
-      if (!container) return;
-      const projects = JSON.parse(localStorage.getItem('sb_saved_projects') || '[]');
-
-      if (projects.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 italic">No hay escenas guardadas aún en esta sesión.</p>`;
-        return;
-      }
-
-      container.innerHTML = projects.slice(0, 6).map(p => `
-        <div class="shrink-0 w-44 card-bg p-3 rounded-2xl border border-sky-200 shadow-sm space-y-1 cursor-pointer hover:border-sky-500 transition-all" onclick="loadProjectToStudio('${p.prompt.replace(/'/g, "\\'")}', '${p.title.replace(/'/g, "\\'")}')">
-          <div class="aspect-video bg-gradient-to-r from-sky-400 to-blue-600 rounded-xl flex items-center justify-center text-white text-lg font-black">🎬</div>
-          <h5 class="font-bold text-xs text-slate-900 truncate">${p.title}</h5>
-          <p class="text-[10px] text-slate-500 truncate">${p.prompt}</p>
-        </div>
-      `).join('');
     }
 
     function loadProjectToStudio(prompt, title) {
@@ -1572,26 +1640,29 @@
       projects = projects.filter(p => p.id !== id);
       localStorage.setItem('sb_saved_projects', JSON.stringify(projects));
       renderSavedProjects();
-      renderSessionScenesGallery();
     }
 
     function clearAllProjects() {
       if (confirm("¿Estás seguro de borrar todos tus proyectos guardados?")) {
         localStorage.removeItem('sb_saved_projects');
         renderSavedProjects();
-        renderSessionScenesGallery();
       }
     }
 
-    // Capítulos independientes dentro de Series / Capítulos
+    // Capítulos independientes dentro de Series / Capítulos con división automática de ~140 caracteres
     function splitStoryIntoSeriesChapters() {
       const inputEl = document.getElementById('series-story-input');
-      const text = inputEl ? inputEl.value : "Un romance secreto en una academia coreana de música bajo la nieve.";
+      const text = inputEl ? inputEl.value : "";
       const container = document.getElementById('series-chapters-container');
       if (!container) return;
 
       const scenes = splitScriptIntoScenes(text);
       let html = '';
+
+      if (scenes.length === 0 || (scenes.length === 1 && !scenes[0].trim())) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 panel-bg rounded-2xl border border-sky-200">Pega tu historia arriba o usa una plantilla rápida para generar los capítulos automáticamente (bloques de 8s).</div>`;
+        return;
+      }
 
       for (let i = 0; i < scenes.length; i++) {
         let chapterPrompt = scenes[i];
@@ -1605,7 +1676,7 @@
               </div>
               <div class="flex items-center space-x-2 shrink-0 w-full sm:w-auto justify-end">
                 <button id="btn-chapter-gen-${i}" onclick="generateSingleSeriesChapter(${i}, '${chapterPrompt.replace(/'/g, "\\'")}')" class="px-4 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center space-x-1.5">
-                  <span>🎬 Generar Capítulo (15 créditos)</span>
+                  <span>🎬 Generar Capítulo (30 créditos)</span>
                 </button>
               </div>
             </div>
@@ -1624,8 +1695,8 @@
       const userId = getUserId();
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
 
-      if (currentCredits < 15) {
-        alert("No tienes suficientes créditos (se requieren 15 créditos). Por favor recarga en la sección de Planes de Sherly videos clik.");
+      if (currentCredits < 30) {
+        alert("No tienes suficientes créditos (se requieren 30 créditos). Por favor recarga en la sección de Planes de Sherly videos clik.");
         openPlansModal();
         return;
       }
@@ -1658,7 +1729,7 @@
       } catch (e) {
         console.warn("Falla en capítulo con Worker:", e);
         alert("No se pudo conectar con el Worker para este capítulo.");
-        if (btnEl) btnEl.innerText = "🎬 Generar Capítulo (15 créditos)";
+        if (btnEl) btnEl.innerText = "🎬 Generar Capítulo (30 créditos)";
       }
     }
 
@@ -1680,7 +1751,7 @@
             displayChapterVideoResult(index, urlFinal);
           } else if (status === "FAILED" || status === "ERROR") {
             clearInterval(interval);
-            if (btnEl) btnEl.innerText = "🎬 Generar Capítulo (15 créditos)";
+            if (btnEl) btnEl.innerText = "🎬 Generar Capítulo (30 créditos)";
             alert("Error al renderizar el capítulo.");
           } else {
             if (btnEl) btnEl.innerText = `⏳ Renderizando (${attempts}/24)...`;
@@ -1688,7 +1759,7 @@
 
           if (attempts >= 24) {
             clearInterval(interval);
-            if (btnEl) btnEl.innerText = "🎬 Generar Capítulo (15 créditos)";
+            if (btnEl) btnEl.innerText = "🎬 Generar Capítulo (30 créditos)";
           }
         } catch (err) {
           console.error("Error polling chapter:", err);
@@ -1700,7 +1771,6 @@
       const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
       if (btnEl) btnEl.innerText = "✅ Generado con éxito";
 
-      // Desactivar voz robótica en capítulos de series al reproducir video con sonido real
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
