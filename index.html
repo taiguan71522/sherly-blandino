@@ -1967,11 +1967,31 @@
         btnEl.className = "px-4 py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md";
       }
 
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+    function narrarTextoCapitulo(texto) {
+    if (!texto || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
 
-        const wrapper = document.getElementById(`chapter-player-wrapper-${index}`);
+    const comillas = texto.match(/["“«]([^"”»]+)["”»]/g);
+    let textoALeer = comillas && comillas.length > 0
+      ? comillas.map(c => c.replace(/["“”«»]/g, '')).join('. ')
+      : texto.replace(/Animación 3D estilo Pixar:?/gi, '').replace(/Partiendo con/gi, '').trim();
+
+    if (!textoALeer) textoALeer = texto;
+
+    const voz = new SpeechSynthesisUtterance(textoALeer);
+    voz.lang = 'es-ES';
+    voz.rate = 0.96;
+    voz.pitch = 1.08;
+
+    const vocesDisponibles = window.speechSynthesis.getVoices();
+    const vozEspanol = vocesDisponibles.find(v => v.lang.startsWith('es') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Sabina') || v.name.includes('Helena')))
+                    || vocesDisponibles.find(v => v.lang.startsWith('es'));
+    if (vozEspanol) voz.voice = vozEspanol;
+
+    window.speechSynthesis.speak(voz);
+  }
+
+  const wrapper = document.getElementById(`chapter-player-wrapper-${index}`);
   const videoTag = document.getElementById(`chapter-video-${index}`);
 
   if (wrapper && videoTag) {
@@ -1980,6 +2000,10 @@
     videoTag.controls = true;
     videoTag.muted = false;
     videoTag.load();
+
+    videoTag.onplay = () => narrarTextoCapitulo(promptText);
+    videoTag.onpause = () => { if ('speechSynthesis' in window) window.speechSynthesis.pause(); };
+    videoTag.onended = () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); };
   }
 
   if (typeof autoSaveGeneratedScene === "function") {
@@ -2002,6 +2026,8 @@
     })
     .catch(() => {});
 }
+
+
 
 
     // REPRODUCCIÓN Y GENERACIÓN SECUENCIAL CON ALCANCE POR CRÉDITOS EN SERIES
