@@ -1977,7 +1977,7 @@
     .then(r => r.json())
     .then(d => {
       if (d && typeof d.credits === "number") {
-        localStorage.setItem('sh_credits', d.credits);
+        localStorage.setItem('sb_credits', d.credits);
         const badge = document.getElementById('user-credits-display');
         if (badge) badge.innerText = `${d.credits} créditos`;
       }
