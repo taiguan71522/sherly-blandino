@@ -1097,11 +1097,10 @@
       }
     }
 
-    // MODIFICACIÓN 2: División automática cada 8 segundos en Estudio Pro
+    // División automática cada 8 segundos en Estudio Pro
     function splitScriptIntoScenes(text) {
       if (!text || !text.trim()) return [];
       const cleaned = text.trim();
-      // Dividir por oraciones o bloques de ~160-200 caracteres
       const sentences = cleaned.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [cleaned];
       let scenes = [];
       let currentChunk = "";
@@ -1297,7 +1296,6 @@
 
             if (status === "COMPLETED" || status === "SUCCESS" || result.video_url || result.videoUrl || result.result) {
               clearInterval(interval);
-              // MODIFICACIÓN 1: Obtener URL real sin usar BigBuckBunny.mp4
               const urlFinal = result.videoUrl || result.result?.video?.url || result.result?.data?.video?.url || result.result?.output?.video?.url || result.video_url || result.output;
               resolve(urlFinal);
             } else if (status === "FAILED" || status === "ERROR") {
@@ -1318,23 +1316,32 @@
       });
     }
 
-    // MODIFICACIÓN 1: Asignar URL real al elemento video y botón de descarga sin BigBuckBunny
+    // Configuración al cargar un video real generado por Cloudflare/Fal.ai
     function handleSuccessfulGeneration(videoUrl, promptText) {
       const videoPlayer = document.getElementById('external-video-player');
       const canvas = document.getElementById('storyCanvas');
       const downloadBtn = document.getElementById('download-video-btn');
 
+      // Detener y desactivar la voz robótica del navegador cuando se carga un video real de Fal.ai
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
       canvas.classList.add('hidden');
       videoPlayer.src = videoUrl;
       videoPlayer.classList.remove('hidden');
-      videoPlayer.play();
+      
+      // Asegurarse de que el video tenga el sonido encendido (no silenciado)
+      videoPlayer.muted = false;
+      videoPlayer.play().catch(e => {
+        console.warn("Autoplay bloqueado por el navegador, el usuario debe interactuar con el reproductor:", e);
+      });
 
       if (downloadBtn) {
         downloadBtn.href = videoUrl;
         downloadBtn.classList.remove('hidden');
       }
 
-      speakText(promptText);
       document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-emerald-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">✨ Video generado por Cloudflare Worker (-15 créditos)</span>`;
       
       fetchUserBalance();
@@ -1347,9 +1354,12 @@
       const canvas = document.getElementById('storyCanvas');
 
       if (!videoPlayer.classList.contains('hidden') && videoPlayer.src) {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
         videoPlayer.currentTime = 0;
+        videoPlayer.muted = false;
         videoPlayer.play();
-        speakText(promptText);
         return;
       }
 
@@ -1549,7 +1559,7 @@
       }
     }
 
-    // MODIFICACIÓN 3: Capítulos independientes dentro de Series / Capítulos
+    // Capítulos independientes dentro de Series / Capítulos
     function splitStoryIntoSeriesChapters() {
       const inputEl = document.getElementById('series-story-input');
       const text = inputEl ? inputEl.value : "Un romance secreto en una academia coreana de música bajo la nieve.";
@@ -1666,12 +1676,18 @@
       const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
       if (btnEl) btnEl.innerText = "✅ Generado con éxito";
 
+      // Desactivar voz robótica en capítulos de series al reproducir video con sonido real de Fal.ai
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
       const wrapper = document.getElementById(`chapter-player-wrapper-${index}`);
       const videoTag = document.getElementById(`chapter-video-${index}`);
 
       if (wrapper && videoTag) {
         wrapper.classList.remove('hidden');
         videoTag.src = videoUrl;
+        videoTag.muted = false;
         videoTag.play();
       }
       fetchUserBalance();
