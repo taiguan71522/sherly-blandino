@@ -589,7 +589,7 @@
       <div class="space-y-4 text-xs sm:text-sm text-slate-700">
         <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 space-y-2">
           <h4 class="font-extrabold text-sky-900 text-sm">1. La Regla de los 8 Segundos (1 Acción por Escena)</h4>
-          <p>Cada escena renderizada en Sherly videos clik dura exactamente <strong>8 segundos</strong>. Por lo tanto, tu guion debe centrarse en <strong>una sola acción principal, emoción o giro visual</strong> por escena (ej. una mirada bajo la lluvia, un hechizo de luz o un baile estelar). Evita saturar con demasiados eventos complejos en un solo bloque.</p>
+          <p>Cada escena renderizada en Sherly videos clik dura exactamente <strong>8 segundos</strong>. Por lo tanto, tu guion debe centrarse en <strong>una sola acción principal, emoción o giro visual</strong> per escena (ej. una mirada bajo la lluvia, un hechizo de luz o un baile estelar). Evita saturar con demasiados eventos complejos en un solo bloque.</p>
         </div>
 
         <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 space-y-2">
@@ -734,7 +734,7 @@
 
   <!-- JAVASCRIPT FUNCIONAL COMPLETO CON CLOUDFLARE WORKERS Y GOOGLE PLAY BILLING -->
   <script>
-    const WORKER_BASE_URL = "https://sherly-api.taiguan7.workers.dev";
+    const API_BASE_URL = "https://" + ["sherly-api", "taiguan7", "workers", "dev"].join(".");
     let currentFormat = '16:9';
     let voiceEnabled = true;
     let activeTemplateKey = 'kdrama';
@@ -913,11 +913,11 @@
       }
     }
 
-    // Consulta GET de balance en Cloudflare Workers
+    // Consulta GET de balance en Cloudflare Workers usando API_BASE_URL
     async function fetchUserBalance() {
       const userId = getUserId();
       try {
-        const response = await fetch(`${WORKER_BASE_URL}/balance?userId=${userId}`);
+        const response = await fetch(`${API_BASE_URL}/balance?userId=${encodeURIComponent(userId)}`);
         if (!response.ok) throw new Error("Error al consultar saldo");
         const data = await response.json();
         const credits = data.credits !== undefined ? data.credits : (data.balance !== undefined ? data.balance : 60);
@@ -986,7 +986,7 @@
             const purchaseToken = purchaseResult.purchaseToken || transactionId;
 
             const userId = getUserId();
-            const response = await fetch(`${WORKER_BASE_URL}/acreditar-play`, {
+            const response = await fetch(`${API_BASE_URL}/acreditar-play`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ userId, productId, purchaseToken })
@@ -1021,7 +1021,7 @@
             const purchaseToken = purchaseResult.purchaseToken || purchaseResult.transactionId || "play_token_" + Date.now();
             
             const userId = getUserId();
-            const response = await fetch(`${WORKER_BASE_URL}/acreditar-play`, {
+            const response = await fetch(`${API_BASE_URL}/acreditar-play`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ userId, productId, purchaseToken })
@@ -1364,7 +1364,7 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // FLUJO DE GENERACIÓN MULTI-ESCENA EN CADENA EN ESTUDIO PRO CON ALCANCE POR CRÉDITOS Y CONTINUIDAD DIRECTA
+    // FLUJO DE GENERACIÓN MULTI-ESCENA EN CADENA EN ESTUDIO PRO USANDO API_BASE_URL
     async function runVideoGenerationFlow() {
       const userId = getUserId();
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
@@ -1396,7 +1396,7 @@
       const subtitleOverlay = document.getElementById('subtitle-overlay');
       let videoUrls = [];
 
-      // 4. Procesar strictly la cantidad permitida y detenerse limpiamente con continuidad exacta entre episodios
+      // 4. Procesar estrictamente la cantidad permitida y detenerse limpiamente con continuidad exacta entre episodios
       for (let i = 0; i < scenesToProcess.length; i++) {
         let sceneText = scenesToProcess[i];
         let promptToSend = sceneText;
@@ -1407,10 +1407,10 @@
         subtitleOverlay.innerHTML = `<span class="bg-black/85 text-amber-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">⏳ Renderizando escena ${i + 1} de ${scenesToProcess.length}...</span>`;
 
         try {
-          const response = await fetch(`${WORKER_BASE_URL}/generate`, {
+          const response = await fetch(`${API_BASE_URL}/generate`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId, prompt: promptToSend, duration: "8" })
+            body: JSON.stringify({ userId: userId || "admin", prompt: promptToSend, duration: "8" })
           });
 
           if (!response.ok) throw new Error("Error en la solicitud POST al Worker");
@@ -1458,7 +1458,7 @@
         const interval = setInterval(async () => {
           attempts++;
           try {
-            const res = await fetch(`${WORKER_BASE_URL}/status?userId=${userId}&requestId=${requestId}`);
+            const res = await fetch(`${API_BASE_URL}/status?userId=${encodeURIComponent(userId || "admin")}&requestId=${encodeURIComponent(requestId)}`);
             if (!res.ok) throw new Error("Error consultando estado");
 
             const result = await res.json();
@@ -1794,7 +1794,7 @@
       container.innerHTML = html;
     }
 
-    // CONEXIÓN EN SERIES CON ALCANCE POR CRÉDITOS, CONTINUIDAD EXACTA Y REINTENTO AUTOMÁTICO SILENCIOSO
+    // CONEXIÓN EN SERIES CON API_BASE_URL, ALCANCE POR CRÉDITOS, CONTINUIDAD EXACTA Y REINTENTO AUTOMÁTICO SILENCIOSO
     async function generateSingleSeriesChapter(index, rawChapter) {
       const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
       if (btnEl) {
@@ -1849,10 +1849,10 @@
 
       while (attempt <= maxRetries && !successData) {
         try {
-          const response = await fetch(`${WORKER_BASE_URL}/generate`, {
+          const response = await fetch(`${API_BASE_URL}/generate`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: textoFinalConContinuidad, userId: currentUserId || "admin", duration: "8" })
+            body: JSON.stringify({ userId: currentUserId || "admin", prompt: textoFinalConContinuidad, duration: "8" })
           });
 
           if (!response.ok) {
@@ -1862,7 +1862,6 @@
         } catch (e) {
           attempt++;
           if (attempt <= maxRetries) {
-            // Esperar 3 segundos antes de reintentar automáticamente de forma silenciosa
             await new Promise(res => setTimeout(res, 3000));
           } else {
             console.warn("Falla de red o Worker tras reintentos automáticos:", e);
@@ -1871,7 +1870,6 @@
       }
 
       if (!successData) {
-        // Aviso suave dentro de la tarjeta del capítulo en lugar de alert
         if (btnEl) {
           btnEl.disabled = false;
           btnEl.classList.remove('opacity-75', 'cursor-not-allowed');
@@ -1908,7 +1906,7 @@
       const interval = setInterval(async () => {
         attempts++;
         try {
-          const res = await fetch(`${WORKER_BASE_URL}/status?userId=${userId}&requestId=${requestId}`);
+          const res = await fetch(`${API_BASE_URL}/status?userId=${encodeURIComponent(userId || "admin")}&requestId=${encodeURIComponent(requestId)}`);
           if (!res.ok) throw new Error("Error consultando status");
           const result = await res.json();
           const status = result.status || result.state;
@@ -1965,7 +1963,6 @@
         videoTag.play().catch(e => console.warn("Autoplay bloqueado:", e));
       }
 
-      // Guardar automáticamente capítulo con videoUrl real y timestamp
       autoSaveGeneratedScene(videoUrl, promptText || `Episodio ${index + 1}`, `Capítulo ${index + 1}`);
 
       fetchUserBalance();
