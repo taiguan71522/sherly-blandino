@@ -1899,47 +1899,65 @@
     }
 
     function pollSeriesChapterStatus(userId, requestId, index, promptText) {
-      const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
-      let attempts = 0;
-      const maxAttempts = 24;
+  return new Promise((resolve) => {
+    const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
+    let attempts = 0;
+    const maxAttempts = 36;
 
-      const interval = setInterval(async () => {
-        attempts++;
-        try {
-          const res = await fetch(`${API_BASE_URL}/status?userId=${encodeURIComponent(userId || "admin")}&requestId=${encodeURIComponent(requestId)}`);
-          if (!res.ok) throw new Error("Error consultando status");
-          const result = await res.json();
-          const status = result.status || result.state;
+    const interval = setInterval(async () => {
+      attempts++;
+      try {
+        const res = await fetch(`${API_BASE_URL}/status?userId=${encodeURIComponent(userId || "admin")}&requestId=${encodeURIComponent(requestId)}`);
+        if (!res.ok) throw new Error("Error consultando status");
+        const result = await res.json();
+        const status = (result.status || result.state || "").toUpperCase();
 
-          if (status === "COMPLETED" || status === "SUCCESS" || result.video_url || result.videoUrl || result.result) {
-            clearInterval(interval);
-            const urlFinal = result.videoUrl || result.result?.video?.url || result.result?.data?.video?.url || result.result?.output?.video?.url || result.video_url || result.output;
-            displayChapterVideoResult(index, urlFinal, promptText);
-          } else if (status === "FAILED" || status === "ERROR") {
-            clearInterval(interval);
-            if (btnEl) {
-              btnEl.disabled = false;
-              btnEl.classList.remove('opacity-75', 'cursor-not-allowed');
-              btnEl.innerText = "⚠️ Error al renderizar. Reintentar";
-            }
-          } else {
-            if (btnEl) btnEl.innerText = `⏳ Renderizando (${attempts}/${maxAttempts})...`;
-          }
+        const urlFinal =
+          result.videoUrl ||
+          result.video_url ||
+          result.url ||
+          result.result?.video?.url ||
+          result.result?.video_url ||
+          result.result?.data?.video?.url ||
+          result.result?.output?.video?.url ||
+          result.result?.url ||
+          (typeof result.result === "string" && result.result.startsWith("http") ? result.result : null);
 
-          if (attempts >= maxAttempts) {
-            clearInterval(interval);
-            if (btnEl) {
-              btnEl.disabled = false;
-              btnEl.classList.remove('opacity-75', 'cursor-not-allowed');
-              btnEl.innerText = "🎬 Generar Capítulo (30 créditos)";
-            }
-          }
-        } catch (err) {
-          console.error("Error polling chapter status:", err);
+        if (urlFinal && typeof urlFinal === "string" && urlFinal.startsWith("http")) {
+          clearInterval(interval);
+          displayChapterVideoResult(index, urlFinal, promptText);
+          resolve(urlFinal);
+          return;
         }
-      }, 5000);
-    }
 
+        if (status === "FAILED" || status === "ERROR") {
+          clearInterval(interval);
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.classList.remove('opacity-75', 'cursor-not-allowed');
+            btnEl.innerText = "⚠️ Error al renderizar. Reintentar";
+          }
+          resolve(null);
+          return;
+        }
+
+        if (btnEl) btnEl.innerText = `⏳ Renderizando (${attempts}/${maxAttempts})...`;
+      } catch (err) {
+        console.error("Error polling chapter status:", err);
+      }
+
+      if (attempts >= maxAttempts) {
+        clearInterval(interval);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.classList.remove('opacity-75', 'cursor-not-allowed');
+          btnEl.innerText = "🎬 Generar Capítulo (30 créditos)";
+        }
+        resolve(null);
+      }
+    }, 5000);
+  });
+}
     function displayChapterVideoResult(index, videoUrl, promptText) {
       const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
       if (btnEl) {
