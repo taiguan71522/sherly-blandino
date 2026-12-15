@@ -1064,6 +1064,8 @@
 
       document.getElementById('external-video-player').classList.add('hidden');
       document.getElementById('storyCanvas').classList.remove('hidden');
+      const speechBubble = document.getElementById('speech-bubble');
+      if (speechBubble) speechBubble.style.display = 'block';
 
       switchMainTab('studio');
       drawStaticCanvasScene();
@@ -1141,6 +1143,11 @@
       const charColor = document.getElementById('char-color-picker').value;
       const particle = document.getElementById('studio-particle-select').value;
       const promptText = document.getElementById('studio-prompt-textarea') ? document.getElementById('studio-prompt-textarea').value : "Sherly videos clik";
+
+      const speechBubble = document.getElementById('speech-bubble');
+      if (speechBubble && document.getElementById('external-video-player').classList.contains('hidden')) {
+        speechBubble.style.display = 'block';
+      }
 
       const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
       bgGrad.addColorStop(0, '#38bdf8');
@@ -1321,8 +1328,14 @@
       const videoPlayer = document.getElementById('external-video-player');
       const canvas = document.getElementById('storyCanvas');
       const downloadBtn = document.getElementById('download-video-btn');
+      const speechBubble = document.getElementById('speech-bubble');
 
-      // Detener y desactivar la voz robótica del navegador cuando se carga un video real de Fal.ai
+      // Ocultar caja flotante de subtítulos sobre el video para no tapar el rostro del personaje
+      if (speechBubble) {
+        speechBubble.style.display = 'none';
+      }
+
+      // Detener y desactivar la voz robótica del navegador cuando se carga un video real
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -1352,10 +1365,14 @@
       const promptText = document.getElementById('studio-prompt-textarea').value;
       const videoPlayer = document.getElementById('external-video-player');
       const canvas = document.getElementById('storyCanvas');
+      const speechBubble = document.getElementById('speech-bubble');
 
       if (!videoPlayer.classList.contains('hidden') && videoPlayer.src) {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
+        }
+        if (speechBubble) {
+          speechBubble.style.display = 'none';
         }
         videoPlayer.currentTime = 0;
         videoPlayer.muted = false;
@@ -1363,6 +1380,9 @@
         return;
       }
 
+      if (speechBubble) {
+        speechBubble.style.display = 'block';
+      }
       videoPlayer.classList.add('hidden');
       canvas.classList.remove('hidden');
       await playLocalCanvasAnimation(promptText);
@@ -1381,6 +1401,10 @@
         const ctx = canvas.getContext('2d');
         const charColor = document.getElementById('char-color-picker').value;
         const particle = document.getElementById('studio-particle-select').value;
+        const speechBubble = document.getElementById('speech-bubble');
+        if (speechBubble) {
+          speechBubble.style.display = 'block';
+        }
 
         let frame = 0;
         const totalFrames = 80;
@@ -1676,7 +1700,7 @@
       const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
       if (btnEl) btnEl.innerText = "✅ Generado con éxito";
 
-      // Desactivar voz robótica en capítulos de series al reproducir video con sonido real de Fal.ai
+      // Desactivar voz robótica en capítulos de series al reproducir video con sonido real
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
