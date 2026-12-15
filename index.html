@@ -1953,20 +1953,38 @@
         window.speechSynthesis.cancel();
       }
 
-      const wrapper = document.getElementById(`chapter-player-wrapper-${index}`);
-      const videoTag = document.getElementById(`chapter-video-${index}`);
+        const wrapper = document.getElementById(`chapter-player-wrapper-${index}`);
+  const videoTag = document.getElementById(`chapter-video-${index}`);
 
-      if (wrapper && videoTag) {
-        wrapper.classList.remove('hidden');
-        videoTag.src = videoUrl;
-        videoTag.muted = false;
-        videoTag.play().catch(e => console.warn("Autoplay bloqueado:", e));
+  if (wrapper && videoTag) {
+    wrapper.classList.remove('hidden');
+    videoTag.src = videoUrl;
+    videoTag.controls = true;
+    videoTag.muted = false;
+    videoTag.load();
+  }
+
+  if (typeof autoSaveGeneratedScene === "function") {
+    autoSaveGeneratedScene(videoUrl, promptText || `Episodio ${index + 1}`, `Capítulo ${index + 1}`);
+  }
+
+  const domW = ["sherly-api", "taiguan7", "workers", "dev"].join(".");
+  fetch("https://" + domW + "/balance", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId: (typeof currentUserId !== "undefined" && currentUserId) ? currentUserId : "admin" })
+  })
+    .then(r => r.json())
+    .then(d => {
+      if (d && typeof d.credits === "number") {
+        localStorage.setItem('sh_credits', d.credits);
+        const badge = document.getElementById('user-credits-display');
+        if (badge) badge.innerText = `${d.credits} créditos`;
       }
+    })
+    .catch(() => {});
+}
 
-      autoSaveGeneratedScene(videoUrl, promptText || `Episodio ${index + 1}`, `Capítulo ${index + 1}`);
-
-      fetchUserBalance();
-    }
 
     // REPRODUCCIÓN Y GENERACIÓN SECUENCIAL CON ALCANCE POR CRÉDITOS EN SERIES
     async function playAllSeriesChapters() {
