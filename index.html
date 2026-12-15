@@ -251,7 +251,7 @@
             </div>
             <div class="p-4 sm:p-5 space-y-2">
               <h4 class="font-black text-sm sm:text-base text-slate-900">El Reino de Cristal y Hechizos</h4>
-              <p class="text-xs text-slate-600 line-clamp-2">Castillos flotantes in las nubes y coronas brillantes en Sherly videos clik.</p>
+              <p class="text-xs text-slate-600 line-clamp-2">Castillos flotantes en las nubes y coronas brillantes en Sherly videos clik.</p>
               <div class="pt-2 flex items-center justify-between text-xs font-bold text-sky-600">
                 <span>Abrir Reproductor &rarr;</span>
                 <span class="text-slate-500 font-normal">3 escenas</span>
@@ -377,7 +377,7 @@
             <textarea id="studio-prompt-textarea" rows="4" oninput="onGuionOrParamChange()" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 transition-all shadow-inner font-medium"></textarea>
             <!-- Desglose automático de escenas -->
             <div id="script-scenes-breakdown" class="text-[11px] text-sky-700 font-semibold bg-sky-50 px-3 py-2 rounded-xl border border-sky-200">
-              Desglose: 1 escena (8s) • Costo: 30 créditos
+              Con tus 60 créditos actuales puedes generar hasta 2 episodio(s) de 8s.
             </div>
           </div>
 
@@ -531,7 +531,7 @@
           <textarea id="series-story-input" rows="4" oninput="splitStoryIntoSeriesChapters()" class="w-full bg-sky-50/70 border border-sky-200 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 font-medium" placeholder="Escribe o pega tu historia larga aquí..."></textarea>
           <!-- Desglose dinámico para Series -->
           <div id="series-credits-warning" class="text-[11px] text-purple-700 font-semibold bg-purple-50 px-3 py-2 rounded-xl border border-purple-200">
-            Con tus créditos actuales puedes generar hasta 2 episodio(s) de 8s.
+            Con tus 60 créditos actuales puedes generar hasta 2 episodio(s) de 8s.
           </div>
         </div>
         <div class="flex justify-end">
@@ -558,7 +558,7 @@
       <div class="panel-bg p-4 sm:p-6 lg:p-8 rounded-3xl border border-sky-200 shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 class="text-xl sm:text-2xl font-black text-slate-900">Mis Proyectos Guardados — Sherly videos clik</h2>
-          <p class="text-xs sm:text-sm text-slate-600">Todas tus creaciones almacenadas localmente en tu navegador con Sherly videos clik.</p>
+          <p class="text-xs sm:text-sm text-slate-600">Capítulos generados con video activo. Disponibles para ver y descargar durante 15 minutos.</p>
         </div>
         <button onclick="clearAllProjects()" class="px-4 py-2.5 bg-rose-50 text-rose-600 border border-rose-200 rounded-2xl text-xs font-bold hover:bg-rose-500 hover:text-white transition-all shadow-sm">
           Borrar Todo
@@ -566,7 +566,7 @@
       </div>
 
       <div id="saved-projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        <!-- Se llena con JS -->
+        <!-- Se llena dinámicamente con JS -->
       </div>
     </div>
 
@@ -817,7 +817,54 @@
       updateActivePlanUI();
       applyNativeBillingUIModifications();
       onGuionOrParamChange();
+      cleanExpiredProjects();
     });
+
+    // Temporizador global de auto-limpieza de proyectos expirados (> 15 min) cada 30 segundos
+    setInterval(() => {
+      cleanExpiredProjects();
+      const vProjects = document.getElementById('view-projects');
+      if (vProjects && !vProjects.classList.contains('hidden')) {
+        renderSavedProjects();
+      }
+    }, 30000);
+
+    // Limpieza automática de capítulos mayores a 15 min o sin videoUrl
+    function cleanExpiredProjects() {
+      const now = Date.now();
+      const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+      let projects = JSON.parse(localStorage.getItem('sb_saved_projects') || '[]');
+      const initialCount = projects.length;
+
+      projects = projects.filter(p => p && p.videoUrl && (now - (p.createdAt || p.id || 0)) < FIFTEEN_MINUTES_MS);
+
+      if (projects.length !== initialCount) {
+        localStorage.setItem('sb_saved_projects', JSON.stringify(projects));
+      }
+      return projects;
+    }
+
+    // Guardar automáticamente capítulo generado con su videoUrl y timestamp
+    function autoSaveGeneratedScene(videoUrl, prompt, title) {
+      if (!videoUrl) return; // No guardar sin video real
+      let projects = cleanExpiredProjects();
+      const now = Date.now();
+      const newProj = {
+        id: now,
+        title: title || document.getElementById('studio-main-title')?.innerText || 'Capítulo Sherly Video',
+        prompt: prompt || document.getElementById('studio-prompt-textarea')?.value || '',
+        videoUrl: videoUrl,
+        createdAt: now,
+        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        format: currentFormat || '16:9'
+      };
+
+      // Evitar duplicados por la misma URL
+      if (!projects.some(p => p.videoUrl === videoUrl)) {
+        projects.unshift(newProj);
+        localStorage.setItem('sb_saved_projects', JSON.stringify(projects));
+      }
+    }
 
     // Ajustes UI para Android Nativo (Google Play Billing)
     function applyNativeBillingUIModifications() {
@@ -1217,14 +1264,14 @@
       drawStaticCanvasScene();
       const promptText = document.getElementById('studio-prompt-textarea').value;
       const scenes = splitScriptIntoScenes(promptText);
-      const totalScenes = scenes.length;
+      const totalScenes = scenes.length || 1;
       
       const creditsCurrent = parseInt(localStorage.getItem('sb_credits') || '60');
       const possibleEpisodes = Math.floor(creditsCurrent / 30);
 
       const breakdownEl = document.getElementById('script-scenes-breakdown');
       if (breakdownEl) {
-        breakdownEl.innerText = `Con tus ${creditsCurrent} créditos actuales puedes generar hasta ${possibleEpisodes} episodio(s) de 8s (Total requerido: ${totalScenes * 30} créditos).`;
+        breakdownEl.innerText = `Con tus ${creditsCurrent} créditos actuales puedes generar hasta ${possibleEpisodes} episodio(s) de 8s.`;
       }
 
       const btnTextEl = document.getElementById('studio-generate-btn-text');
@@ -1323,23 +1370,23 @@
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
       const promptText = document.getElementById('studio-prompt-textarea').value;
       const scenes = splitScriptIntoScenes(promptText);
-      const totalScenes = scenes.length;
+      const totalScenes = scenes.length || 1;
 
-      // 1. Cálculo de episodios permitidos antes de cargar
+      // 1. Cálculo inteligente de episodios por créditos antes de cargar
       const possibleEpisodes = Math.floor(currentCredits / 30);
 
-      // 2. Si episodios_posibles === 0 (menos de 30 créditos)
+      // 2. Si episodios_posibles === 0 (menos de 30 créditos) -> detener, alertar y abrir recarga
       if (possibleEpisodes === 0) {
-        alert("⚠️ No tienes créditos suficientes (necesitas 30 créditos para crear 1 episodio).");
+        alert("⚠️ No tienes créditos suficientes (necesitas 30 créditos para 1 episodio).");
         openPlansModal();
         return;
       }
 
       let scenesToProcess = scenes;
 
-      // 3. Si tiene créditos para algunos pero menos que el total
+      // 3. Si tiene créditos para algunos pero no para toda la historia -> limitar exactamente a possibleEpisodes
       if (possibleEpisodes < totalScenes) {
-        alert(`ℹ️ Tienes ${currentCredits} créditos: solo se generarán ${possibleEpisodes} episodio(s) de ${totalScenes}.`);
+        alert(`ℹ️ Con tus ${currentCredits} créditos se generarán ${possibleEpisodes} episodio(s) de ${totalScenes}`);
         scenesToProcess = scenes.slice(0, possibleEpisodes);
       } else {
         const confirmGeneration = confirm(`¿Generar ${scenesToProcess.length} escena(s) en cadena por ${scenesToProcess.length * 30} créditos mediante Cloudflare Worker? (Sherly videos clik)`);
@@ -1370,13 +1417,17 @@
             const urlFinal = data.videoUrl || data.result?.video?.url || data.result?.data?.video?.url || data.result?.output?.video?.url || data.video_url || data.output;
             if (urlFinal) {
               videoUrls.push(urlFinal);
+              autoSaveGeneratedScene(urlFinal, sceneText, document.getElementById('studio-main-title')?.innerText);
               continue;
             }
             throw new Error("No se recibió requestId del Worker");
           }
 
           let sceneUrl = await pollSingleWorkerScene(userId, requestId, i + 1, scenesToProcess.length);
-          if (sceneUrl) videoUrls.push(sceneUrl);
+          if (sceneUrl) {
+            videoUrls.push(sceneUrl);
+            autoSaveGeneratedScene(sceneUrl, sceneText, document.getElementById('studio-main-title')?.innerText);
+          }
 
         } catch (err) {
           console.warn(`Fallo en escena ${i + 1} con Worker. Respaldo local canvas:`, err);
@@ -1390,7 +1441,6 @@
         handleSuccessfulGeneration(videoUrls[0], promptText);
       } else {
         await playLocalCanvasAnimation(scenesToProcess[0]);
-        autoSaveGeneratedScene();
       }
     }
 
@@ -1463,7 +1513,7 @@
       document.getElementById('subtitle-overlay').innerHTML = `<span class="bg-black/85 text-emerald-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">✨ Video generado por Cloudflare Worker (-30 créditos)</span>`;
       
       fetchUserBalance();
-      autoSaveGeneratedScene();
+      autoSaveGeneratedScene(videoUrl, promptText, document.getElementById('studio-main-title')?.innerText);
     }
 
     async function repeatPreviewWithoutCost() {
@@ -1594,62 +1644,66 @@
       }
     }
 
-    function autoSaveGeneratedScene() {
-      const prompt = document.getElementById('studio-prompt-textarea').value;
-      const title = document.getElementById('studio-main-title').innerText;
-      const projects = JSON.parse(localStorage.getItem('sb_saved_projects') || '[]');
-      
-      const newProj = {
-        id: Date.now(),
-        title: title,
-        prompt: prompt,
-        date: new Date().toLocaleDateString(),
-        format: currentFormat
-      };
-
-      projects.unshift(newProj);
-      localStorage.setItem('sb_saved_projects', JSON.stringify(projects));
-    }
-
     function saveProjectToLocalStorage() {
-      autoSaveGeneratedScene();
-      alert("¡Proyecto guardado con éxito en 'Mis Proyectos' de Sherly videos clik!");
-    }
-
-    function loadProjectToStudio(prompt, title) {
-      document.getElementById('studio-prompt-textarea').value = prompt;
-      document.getElementById('studio-main-title').innerText = title;
-      switchMainTab('studio');
-      drawStaticCanvasScene();
-      onGuionOrParamChange();
+      const videoPlayer = document.getElementById('external-video-player');
+      if (videoPlayer && !videoPlayer.classList.contains('hidden') && videoPlayer.src) {
+        autoSaveGeneratedScene(videoPlayer.src, document.getElementById('studio-prompt-textarea').value, document.getElementById('studio-main-title').innerText);
+        alert("¡Proyecto guardado con éxito en 'Mis Proyectos' de Sherly videos clik!");
+      } else {
+        alert("Genera un video real con Cloudflare Worker primero para poder guardarlo en Mis Proyectos.");
+      }
     }
 
     function renderSavedProjects() {
       const grid = document.getElementById('saved-projects-grid');
       if (!grid) return;
-      const projects = JSON.parse(localStorage.getItem('sb_saved_projects') || '[]');
+      
+      // Filtrar y auto-limpiar elementos expirados (>15 min) o sin videoUrl
+      const projects = cleanExpiredProjects();
 
       if (projects.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-xs">No tienes proyectos guardados en Sherly videos clik todavía. ¡Genera uno en el Estudio Pro!</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-xs">No tienes capítulos guardados activos. Los capítulos generados con video aparecen aquí automáticamente durante 15 minutos para su descarga.</div>`;
         return;
       }
 
-      grid.innerHTML = projects.map(p => `
-        <div class="card-bg p-5 rounded-3xl border border-sky-200 shadow-xl space-y-3 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex justify-between items-center">
-              <span class="bg-sky-100 text-sky-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full">${p.format || '16:9'}</span>
-              <span class="text-[10px] text-slate-500">${p.date}</span>
+      const now = Date.now();
+      grid.innerHTML = projects.map(p => {
+        const elapsedMs = now - (p.createdAt || p.id || now);
+        const remainingMs = Math.max(0, (15 * 60 * 1000) - elapsedMs);
+        const remainingMins = Math.ceil(remainingMs / 60000);
+
+        return `
+          <div class="card-bg p-4 sm:p-5 rounded-3xl border border-sky-200 shadow-xl space-y-3 flex flex-col justify-between">
+            <div class="space-y-3">
+              <!-- Reproductor de video superior -->
+              <div class="relative w-full bg-slate-950 rounded-2xl overflow-hidden aspect-video border border-sky-300/40 flex items-center justify-center">
+                <video src="${p.videoUrl}" controls crossorigin="anonymous" class="w-full h-full object-contain"></video>
+              </div>
+              
+              <div class="flex justify-between items-center text-[10px]">
+                <span class="bg-sky-100 text-sky-700 font-extrabold px-2.5 py-1 rounded-full">${p.format || '16:9'}</span>
+                <span class="text-slate-500 font-medium">${p.date || ''}</span>
+              </div>
+
+              <h4 class="font-black text-sm text-slate-900">${p.title || 'Capítulo Guardado'}</h4>
+              <p class="text-xs text-slate-600 line-clamp-2">${p.prompt || ''}</p>
+
+              <!-- Aviso claro de 15 minutos -->
+              <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-xl text-[11px] font-bold text-amber-800 flex items-center space-x-1.5">
+                <span>⏳</span>
+                <span>Disponible por ~${remainingMins} min para descargar antes de auto-eliminarse.</span>
+              </div>
             </div>
-            <h4 class="font-black text-sm text-slate-900">${p.title}</h4>
-            <p class="text-xs text-slate-600 line-clamp-3">${p.prompt}</p>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-sky-100">
+              <a href="${p.videoUrl}" download="Sherly-capitulo-${p.id}.mp4" target="_blank" class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center space-x-1">
+                <span>⬇️ Descargar Capítulo</span>
+              </a>
+              <button onclick="deleteSingleProject(${p.id})" class="text-xs text-rose-500 hover:underline font-bold self-end sm:self-center">Eliminar</button>
+            </div>
           </div>
-          <div class="pt-2 flex items-center justify-between">
-            <button onclick="loadProjectToStudio('${p.prompt.replace(/'/g, "\\'")}', '${p.title.replace(/'/g, "\\'")}')" class="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">Abrir en Estudio</button>
-            <button onclick="deleteSingleProject(${p.id})" class="text-xs text-rose-500 hover:underline font-bold">Eliminar</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function deleteSingleProject(id) {
@@ -1698,7 +1752,7 @@
       const possibleEpisodes = Math.floor(creditsCurrent / 30);
 
       if (warningEl) {
-        warningEl.innerText = `Con tus ${creditsCurrent} créditos actuales puedes generar hasta ${possibleEpisodes} episodio(s) de 8s (Total de capítulos detectados: ${scenes.length}).`;
+        warningEl.innerText = `Con tus ${creditsCurrent} créditos actuales puedes generar hasta ${possibleEpisodes} episodio(s) de 8s.`;
       }
 
       let html = '';
@@ -1739,10 +1793,11 @@
     async function generateSingleSeriesChapter(index, promptText) {
       const userId = getUserId();
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
+      const possibleEpisodes = Math.floor(currentCredits / 30);
 
-      // 1. Detección estricta si créditos < 30
-      if (currentCredits < 30) {
-        alert("⚠️ No tienes créditos suficientes (necesitas 30 créditos para crear 1 episodio).");
+      // 1. Detección estricta si créditos < 30 -> detener, alertar y abrir modal
+      if (possibleEpisodes === 0) {
+        alert("⚠️ No tienes créditos suficientes (necesitas 30 créditos para 1 episodio).");
         openPlansModal();
         return;
       }
@@ -1764,13 +1819,13 @@
         if (!requestId) {
           const urlFinal = data.videoUrl || data.result?.video?.url || data.result?.data?.video?.url || data.result?.output?.video?.url || data.video_url || data.output;
           if (urlFinal) {
-            displayChapterVideoResult(index, urlFinal);
+            displayChapterVideoResult(index, urlFinal, promptText);
             return;
           }
           throw new Error("No requestId recibido");
         }
 
-        pollSeriesChapterStatus(userId, requestId, index);
+        pollSeriesChapterStatus(userId, requestId, index, promptText);
 
       } catch (e) {
         console.warn("Falla en capítulo con Worker:", e);
@@ -1779,7 +1834,7 @@
       }
     }
 
-    function pollSeriesChapterStatus(userId, requestId, index) {
+    function pollSeriesChapterStatus(userId, requestId, index, promptText) {
       const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
       let attempts = 0;
       const maxAttempts = 24;
@@ -1795,7 +1850,7 @@
           if (status === "COMPLETED" || status === "SUCCESS" || result.video_url || result.videoUrl || result.result) {
             clearInterval(interval);
             const urlFinal = result.videoUrl || result.result?.video?.url || result.result?.data?.video?.url || result.result?.output?.video?.url || result.video_url || result.output;
-            displayChapterVideoResult(index, urlFinal);
+            displayChapterVideoResult(index, urlFinal, promptText);
           } else if (status === "FAILED" || status === "ERROR") {
             clearInterval(interval);
             if (btnEl) btnEl.innerText = "🎬 Generar Capítulo (30 créditos)";
@@ -1814,7 +1869,7 @@
       }, 5000);
     }
 
-    function displayChapterVideoResult(index, videoUrl) {
+    function displayChapterVideoResult(index, videoUrl, promptText) {
       const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
       if (btnEl) {
         btnEl.innerText = "✅ Generado con éxito";
@@ -1834,6 +1889,10 @@
         videoTag.muted = false;
         videoTag.play().catch(e => console.warn("Autoplay bloqueado:", e));
       }
+
+      // Guardar automáticamente capítulo con videoUrl real y timestamp
+      autoSaveGeneratedScene(videoUrl, promptText || `Episodio ${index + 1}`, `Capítulo ${index + 1}`);
+
       fetchUserBalance();
     }
 
@@ -1851,24 +1910,24 @@
       const currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
       const possibleEpisodes = Math.floor(currentCredits / 30);
 
-      // 2. Si episodios_posibles === 0 (menos de 30 créditos)
+      // 1. Si episodios_posibles === 0 -> detener, alertar y abrir recarga
       if (possibleEpisodes === 0) {
-        alert("⚠️ No tienes créditos suficientes (necesitas 30 créditos para crear 1 episodio).");
+        alert("⚠️ No tienes créditos suficientes (necesitas 30 créditos para 1 episodio).");
         openPlansModal();
         return;
       }
 
       let episodesToRun = scenes.length;
 
-      // 3. Si tiene créditos para algunos pero menos que el total, limita y detiene limpiamente
+      // 2. Si tiene créditos para algunos pero no para todos -> alertar y limitar cola
       if (possibleEpisodes < scenes.length) {
-        alert(`ℹ️ Tienes ${currentCredits} créditos: solo se generarán ${possibleEpisodes} episodio(s) de ${scenes.length}.`);
+        alert(`ℹ️ Con tus ${currentCredits} créditos se generarán ${possibleEpisodes} episodio(s) de ${scenes.length}`);
         episodesToRun = possibleEpisodes;
       } else {
         alert(`Iniciando reproducción y generación secuencial de ${episodesToRun} capítulos de la serie con Sherly videos clik.`);
       }
 
-      // 4. Procesar estrictamente la cantidad permitida y detenerse limpiamente al terminar
+      // 3. Procesar estrictamente la cantidad permitida
       for (let i = 0; i < episodesToRun; i++) {
         await generateSingleSeriesChapter(i, scenes[i]);
       }
