@@ -1364,7 +1364,7 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // FLUJO DE GENERACIÓN MULTI-ESCENA EN CADENA EN ESTUDIO PRO CON ALCANCE POR CRÉDITOS
+    // FLUJO DE GENERACIÓN MULTI-ESCENA EN CADENA EN ESTUDIO PRO CON ALCANCE POR CRÉDITOS Y CONTINUIDAD DIRECTA
     async function runVideoGenerationFlow() {
       const userId = getUserId();
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
@@ -1396,16 +1396,21 @@
       const subtitleOverlay = document.getElementById('subtitle-overlay');
       let videoUrls = [];
 
-      // 4. Procesar estrictamente la cantidad permitida y detenerse limpiamente
+      // 4. Procesar estrictamente la cantidad permitida y detenerse limpiamente con continuidad exacta entre episodios
       for (let i = 0; i < scenesToProcess.length; i++) {
         let sceneText = scenesToProcess[i];
+        let promptToSend = sceneText;
+        if (i > 0 && scenesToProcess[i - 1]) {
+          promptToSend = "CONTINUACIÓN DIRECTA (empieza exactamente en la postura y lugar donde terminó esto: [" + scenesToProcess[i - 1] + "]). ACCIÓN ACTUAL A CUMPLIR AL PIE DE LA LETRA: " + sceneText;
+        }
+
         subtitleOverlay.innerHTML = `<span class="bg-black/85 text-amber-400 text-xs sm:text-sm font-black px-5 py-2 rounded-2xl">⏳ Renderizando escena ${i + 1} de ${scenesToProcess.length}...</span>`;
 
         try {
           const response = await fetch(`${WORKER_BASE_URL}/generate`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId, prompt: sceneText, duration: "8" })
+            body: JSON.stringify({ userId, prompt: promptToSend, duration: "8" })
           });
 
           if (!response.ok) throw new Error("Error en la solicitud POST al Worker");
@@ -1789,7 +1794,7 @@
       container.innerHTML = html;
     }
 
-    // CONEXIÓN EN SERIES CON ALCANCE POR CRÉDITOS Y VALIDACIÓN ESTRICTA
+    // CONEXIÓN EN SERIES CON ALCANCE POR CRÉDITOS, CONTINUIDAD EXACTA Y CERO RELLENO
     async function generateSingleSeriesChapter(index, promptText) {
       const userId = getUserId();
       let currentCredits = parseInt(localStorage.getItem('sb_credits') || '60');
@@ -1802,6 +1807,13 @@
         return;
       }
 
+      const inputEl = document.getElementById('series-story-input');
+      const allParagraphs = splitStoryIntoSeriesParagraphs(inputEl ? inputEl.value : "");
+      let promptToSend = promptText;
+      if (index > 0 && allParagraphs[index - 1]) {
+        promptToSend = "CONTINUACIÓN DIRECTA (empieza exactamente en la postura y lugar donde terminó esto: [" + allParagraphs[index - 1] + "]). ACCIÓN ACTUAL A CUMPLIR AL PIE DE LA LETRA: " + promptText;
+      }
+
       const btnEl = document.getElementById(`btn-chapter-gen-${index}`);
       if (btnEl) btnEl.innerText = "⏳ Renderizando...";
 
@@ -1809,7 +1821,7 @@
         const response = await fetch(`${WORKER_BASE_URL}/generate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, prompt: promptText, duration: "8" })
+          body: JSON.stringify({ userId, prompt: promptToSend, duration: "8" })
         });
 
         if (!response.ok) throw new Error("Error en solicitud POST al Worker");
